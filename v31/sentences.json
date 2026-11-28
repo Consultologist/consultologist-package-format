@@ -2007,7 +2007,7 @@
       "id": "S05-065",
       "part": "05",
       "section": "Refusals",
-      "sentence": "<Subject> has a single line ending inside a paragraph at line <n>: a single line ending is not a break; end the line with \\ or leave a blank line.",
+      "sentence": "<Subject> has a single line ending inside a paragraph at line <n>: a single line ending is not a break; <end the line with \\ or leave a blank line | leave a blank line>.",
       "audience": "author"
     },
     {
