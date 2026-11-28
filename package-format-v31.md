@@ -5151,7 +5151,7 @@ registry** (the table in § 6.10.1), never the author's own profile.
   where the author ends it with `\` or leaves a blank line, since at 31 a single line ending is not a break
   ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), 2). The card previews the closing
   and the chosen signature block as the 31 bundle renders them (§ 2.5.2), with the hint *"End a line with \ or leave
-  a blank line."*
+  a blank line."* The previews and both hints (the card's, and the one under the signature block's text area) show only when the engine admits 31, its accepted or preview versions holding 31 (ruling 5 of #1549): every production letter is 5–30, and a 5–30 letter still breaks a signature's lines.
 - **The account time zone** (an IANA name, for `run.date`) is an **account setting, not a profile
   field:** it's never read as `profile.*`. It's a select list that starts empty, with a "Use this
   browser's zone" button that fills it only when clicked. The zone is recorded beside
