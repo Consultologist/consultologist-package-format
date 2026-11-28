@@ -829,7 +829,8 @@ writes `snippet.<folder>.<id>.content` as it is, never in its `escapes`, and a `
 every read along the chain to the folder item (`item.item` one loop down, `item.item.value.item` two, and so on)
 carries its body, so a `call`'s `with` or a `computed` node's `expression` reading one is refused when a body holds a
 tag; a read that leaves the chain (an element's `content`, the folder item's `value`) carries none. Its case stays
-area 07's, one per sentence. And a template the engine fails to read in a way no text explains (an exception other
+area 07's, one per sentence, and takes the route every depth of two loops or more takes: three loops deep,
+a `call` passing `item.item.value.item`. And a template the engine fails to read in a way no text explains (an exception other
 than Scriban's own for unreadable text) is `A08-006`, the engine's fault, not `A07-005`, the author's; no package
 produces it, so it has no case.
 
