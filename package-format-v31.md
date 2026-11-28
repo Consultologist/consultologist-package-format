@@ -1236,7 +1236,7 @@ are content** meant to be read or composed, and always carry a media type.
 | object formats | structured data | omitted | omitted |
 
 Each is the same format whether a model or a template wrote the value (§ 2.1.3). A `block` Markdown text stands on its own lines; an `inline` one sits inside a
-line.
+line. A `markdown_inline` value holds no line ending, whoever wrote it: a model's reply, an input's value and a `rendered` node's text that holds one do not fit the format, and the reply is asked again, the input refuses the start and the node fails (A10-052). A `rendered` node's text is the body of its file, which ends with the file's one line ending: that one is taken off a `markdown_inline` text, as it is off a reply, before it is checked.
 
 #### 2.5.1 The annotations
 
@@ -4770,7 +4770,7 @@ node with `plain`, or a renderer); the only automatic step is escaping.
 | Deliverable `format` | May read | Refused |
 |---|---|---|
 | `markdown_block` | `markdown_block`, on its own line; `markdown_inline` inside a line; plain-text formats (escaped); `string`, `number` and `boolean` data (escaped) | objects (use a renderer or a node); a `markdown_block` read with text before or after it on its line (R-W6, R-W7, § 5.2.6) |
-| `plaintext` | plain-text formats; `string` and `number` data | any Markdown (convert in a node) |
+| `plaintext` | plain-text formats; `string` and `number` data | any Markdown (convert in a node); a read no single format describes: an interpolated string (`{{ $"{node.x.content}" }}`, which publish cannot type) or a union with a Markdown member, said as *no single format* (convert in a node) |
 | an object format | exactly that format, as `{{ node.x.value }}` and nothing else | everything else |
 
 - **Escaping:** plain text and data read into Markdown are escaped, protecting only the
