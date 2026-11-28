@@ -1,5 +1,5 @@
 {
-  "about": "matches: I-Regexp (RFC 9485) with search semantics, translated to .NET and counted in code points (§ 3.5.3).",
+  "about": "matches: I-Regexp (RFC 9485) with search semantics, translated to .NET; literals, . and classes match whole code points, \\p{…} and \\P{…} are judged on Basic Multilingual Plane code points only (§ 3.5.3).",
   "cases": [
     {
       "about": "§ 3.5.3 matches: true when the pattern occurs anywhere in the text.",
@@ -187,6 +187,17 @@
       },
       "data": {},
       "output": "true"
+    },
+    {
+      "about": "§ 3.5.3 matches: so a class holding \\p{L} does not match it either.",
+      "rule": {
+        "matches": [
+          "𐐀",
+          "[\\p{L}]"
+        ]
+      },
+      "data": {},
+      "output": "false"
     },
     {
       "about": "§ 3.5.3 matches: on Markdown it searches the source.",

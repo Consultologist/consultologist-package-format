@@ -392,12 +392,12 @@ refuse, so they have no package.
 ## The goldens and vectors of JSON Logic (area 04)
 
 Area 04, JSON Logic, exports six families for [chapter 3](../../package-format-v31.md#3-expressions):
-22 files of goldens and 16 of vectors, 606 cases. Each holds a rule written as a package writes it
+22 files of goldens and 16 of vectors, 607 cases. Each holds a rule written as a package writes it
 and what this implementation's evaluator or printer gave for it.
 
 | Family | Files (cases) | Holds |
 |---|---|---|
-| `operation-goldens` | one per custom operation of [§ 3.5.2 to § 3.5.5](../../package-format-v31.md#352-custom-text-operations), `<name>.json` (18 files, 154 cases) | every branch of each operation's meaning, and a value of the wrong kind; `plain.json` holds the Markdown conversion's cases |
+| `operation-goldens` | one per custom operation of [§ 3.5.2 to § 3.5.5](../../package-format-v31.md#352-custom-text-operations), `<name>.json` (18 files, 155 cases) | every branch of each operation's meaning, and a value of the wrong kind; `plain.json` holds the Markdown conversion's cases |
 | `printer-goldens` | `operations.json` (39), `precedence.json` (26), `literals.json` (28), `refused.json` (7) | every operation printed once; precedence and parentheses; every literal form, and the forms that keep the tree ([§ 3.8](../../package-format-v31.md#38-the-printer)); what the printer writes for a rule the written form refuses (an operand count its form cannot show, an operation outside [§ 3.5](../../package-format-v31.md#35-the-operations), a bare operand, `var` of a number, an object that is not a rule) |
 | `null-vectors` | `standard.json` (62), `text.json` (16), `structural.json` (8), `dates.json` (10), `absence.json` (27) | a `null` operand in each position of every row of [§ 3.5.1 to § 3.5.5](../../package-format-v31.md#35-the-operations); `absence.json` holds every row of [§ 3.6.1](../../package-format-v31.md#361-what-a-read-gives), the pitfall of [§ 3.6.2](../../package-format-v31.md#362-the-null-rules) and the truthiness of [§ 3.6.4](../../package-format-v31.md#364-truthiness) |
 | `text-vectors` | `lower.json` (15), `trim.json` (30), `words.json` (30), `has_word.json` (41) | case pairs outside ASCII (`Ω`, `İ`, `ẞ`, `Ǆ`, Cherokee, the Deseret letter U+10400) for `lower`; every `White_Space` character, and four look-alikes that are not, for `trim` and `words`; each category of word character beside the word, and ten that are not, for `has_word` |

@@ -1056,6 +1056,7 @@ People see formats as **type strings**, printed from the schema; pickers write t
 | `{ "type": ["string", "null"] }`, `{ "anyOf": [ { "$ref": "x" }, { "type": "null" } ] }` | `string \| null`, `x \| null` |
 | an inline object | `{ title: string, notes: plaintext \| null }` |
 | an `enum`, or a labelled `oneOf` | `string {narrative, table, omit}` |
+| a numeric `enum` (§ 2.9) | `number` or `integer`, printed without its values |
 
 The Editor's picker also says what a format is, for example "plain text";
 who wrote it ("written by a model") is the node's `producer`, shown beside it (§ 2.1.3).
@@ -1498,6 +1499,7 @@ order. Every member is present.
 | `string` with a labelled `oneOf` (§ 2.9) | a select, showing each value's `title` |
 | `string` with a plain `enum` (§ 2.9) | a select, showing each bare value |
 | `number`, `boolean` | a number field; a checkbox (an optional boolean: three choices, § 2.10) |
+| `number` or `integer` with a numeric `enum` | a number field, not a select; the start check refuses a number the `enum` does not list (`A06-012`) |
 | `date` | a date picker |
 | `plaintext` | a multi-line text area |
 | `markdown_block` | a rich-text editor (toolbar, preview), **stored as Markdown, not HTML** |
@@ -2020,7 +2022,7 @@ nullable; "text" is any text format (`plaintext`, `markdown_block`, `markdown_in
 | `if` | 3 or more, odd count: `[c1, a1, c2, a2, …, else]` | conditions, then branches of one type | the branches' type | a `null` condition is false | lazy; an even count (no else) is refused, since every member is explicit |
 | `and`, `or` | 2 or more | `boolean` (nullable allowed) | `boolean` | `null` is false | short-circuits; standard JSON Logic returns an operand, which is a boolean here because operands are typed boolean |
 | `!` | 1 | `boolean` (nullable allowed) | `boolean` | `!null` is `true` | refused on text, numbers, lists and objects (not a blank test) |
-| `===`, `!==` | 2 | two data values of one type, or either `null` | `boolean` | `null` is compared as a value: `null === null` is true | refused on text, lists and objects; an enum literal must be a value of the enum |
+| `===`, `!==` | 2 | two data values of one type, or either `null` | `boolean` | `null` is compared as a value: `null === null` is true | on text, lists and objects, only a comparison with `null` (`x === null`, `x !== null`) is accepted, as the test that tells absent from empty; comparing two values (`x === "Dr Smith"`) is refused; an enum literal must be a value of the enum |
 | `<`, `>`, `<=`, `>=` | exactly 2 | two `number`s, or two `date`s | `boolean` | **false** when either operand is `null` (no coercion to 0) | dates compare chronologically; the 3-operand "between" form is refused (one spelling: `and` of two comparisons) |
 | `+`, `*` | 2 or more | `number` | `number` | `null` if any operand is `null` | strings are never coerced |
 | `-` | 1 (negation) or 2 | `number` | `number` | `null` if any operand is `null` | |
@@ -2085,14 +2087,20 @@ version, pinned by golden tests and listed in `lock.json` (chapter 7). All are v
 - **Typing:** `x` is a text format or `string` data. On Markdown it searches the source.
 - **Engine:** the I-Regexp pattern is translated to .NET per RFC 9485 § 5 (for example `.`
   becomes `[^\n\r]`) and run with `RegexOptions.NonBacktracking | RegexOptions.CultureInvariant`.
-- **`matches` doesn't depend on the clock**: there is no wall-clock time-out, so a
-  replay gives the same decision. Each pattern is compiled at publish with the engine's exact
+- **Each evaluation has a time limit, and its decision is stored:**
+  an evaluation of `matches` or `has_word` that takes longer than the engine's setting
+  (`ConsultGeneration__RegexMilliseconds`, 2 seconds by default) fails the node or the condition
+  that owns it, said as `A06-001` at run time. So a result can differ between a run and its
+  replay, and a rule that holds either is evaluated in an activity whose outcome is stored in the
+  orchestration's history; a replay reads the decision and never times the pattern again
+  ([chapter 8 § 8.4](#84-scheduling)). Each pattern is compiled at publish with the engine's exact
   options; a counted repetition (`{n,m}`) is at most **100**; the text searched is at most
   **1 MiB** (longer text fails the node that owns the condition, § 3.11.3). .NET's non-backtracking
   matching is linear in the text, so these bounds bound the work. Decision times come from the
-  orchestration's replay-safe clock. (.NET matches UTF-16
-  units, so the conformance suite carries vectors with characters outside the Basic
-  Multilingual Plane to prove the translation counts code points.)
+  orchestration's replay-safe clock. (.NET matches UTF-16 units. The translation makes literals,
+  `.` and classes match whole code points. `\p{…}` and `\P{…}` are judged on Basic Multilingual
+  Plane code points only, so a code point outside it is in no `\p{…}` and in every `\P{…}`.
+  The fix is Milestone 40's, [#1554](https://github.com/Consultologist/Consultologist-Blazor/issues/1554), a major version of `matches`. The conformance vectors pin the behaviour.)
 - **The record** keeps the pattern (package text, part of the printed condition) and the true or
   false result. **The matched text is never recorded.**
 
@@ -6143,8 +6151,12 @@ What changes at 31:
   are keyed under the call ([chapter 9 § 9.2](#92-keys-with-their-roots)). Sub-orchestrations with
   a shared ceiling are [#1493](https://github.com/Consultologist/Consultologist-Blazor/issues/1493)
   (Milestone 40).
-- **`matches` reads no clock:** there is no wall-clock time-out; the bounds that keep it linear
-  are [chapter 3 § 3.5.3](#353-matches-and-has_word)'s. Every time the orchestrator records (a
+- **A pattern's decision is stored:** each evaluation of `matches` and `has_word` has the
+  engine's time limit ([chapter 3 § 3.5.3](#353-matches-and-has_word)), so its result can differ
+  between a run and its replay. A rule that holds either, at any depth, is evaluated in an
+  activity (`evaluate-rule-v31`), and its outcome is stored in the orchestration's history: a
+  replay reads the decision and never times the pattern again. Every other rule is evaluated
+  inline. Every time the orchestrator records (a
   decision's `decidedAtUtc`) comes from the orchestration's replay-safe clock.
 - **Check loops** are scheduled per item, as soon as their production item settles, not after the
   whole production loop.
@@ -6163,7 +6175,8 @@ What changes at 31:
   they call no model.
 - **With `maxParallel`:** each loop's `maxParallel` still limits its own items, **per loop
   instance**, so nested caps multiply. The effective limit on any one call is the smaller of the
-  caps along its nesting path and the per-job ceiling. `maxParallel` is 2–15, or `null` for no cap
+  per-job ceiling and the product of the caps along its nesting path (an inner loop's cap
+  applies within each outer item). `maxParallel` is 2–15, or `null` for no cap
   of its own (`FormatBounds.parallel`, [chapter 1 § 1.8](#18-formatbounds)), in which case only the
   ceiling applies.
 - **Which call waits when the ceiling is reached.** Ready calls are dispatched in a fixed order: by
