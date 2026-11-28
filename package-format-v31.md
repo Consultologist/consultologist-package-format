@@ -6527,8 +6527,8 @@ record's JSON form (camelCase).
 - **Rows don't record a build:** every deploy is preceded by a drain ([chapter 8 § 8.9](#89-every-deploy-is-preceded-by-a-drain)),
   so the header's `engineCommit` and `engineRelease` hold for every row.
 - **Sealing is one idempotent operation,** reached whichever way a job ends: its orchestration's
-  last step, a cancel, the retention sweep before it drops text, or the first read of a terminal job
-  that has no `recordHash`. Sealing twice gives the same document and the same hash, and the first
+  last step, the cancel route before it answers, the retention sweep before it drops text, or the
+  first read of a terminal job that has no `recordHash`. Sealing twice gives the same document and the same hash, and the first
   hash written is the one kept.
 - **A row key too long, or holding a character a table refuses, is kept whole as the `key`
   property;** two different keys never share a stored row key.
