@@ -981,6 +981,8 @@ implementation's `A10-` sentence. A reason fills `S10-002`'s `<reason>` (*"Hand 
 for the delivery that keeps 30's promise ([chapter 6 § 6.8](../../package-format-v31.md#68-delivery)).
 `A10-009` is not used, nor is `A10-032`, retired when a 30 classifier's format became the enum of its values (Consultologist-Blazor#1508), nor `A10-092`, retired when a body a prompt reads or places became a hard-break site like any other (Consultologist-Blazor#1543, ruling 1). The area's sentences are:
 
+The sentence ids `S09-002` and `S09-003` are not used either: they worded the publish note a second time, and were retired by Consultologist-Blazor#1549 (ruling 9) in favour of `S04-072` and `S04-073`.
+
 | Id | Sentence | Rule |
 |---|---|---|
 | `A10-001` | *"the body's if at line \<n> does more than choose text to show; write it as parts with their own if."* | a reason S10-002 gives: a body `if` that does more than choose text to show, which 31 asks to be written as parts with their own `if` ([chapter 10 § 10.1](../../package-format-v31.md#101-what-the-rewrite-does-mechanically)) |
@@ -1434,13 +1436,13 @@ Chapters are those of [`package-format-v31.md`](../../package-format-v31.md).
   source files and `dag.mmd`, then `lock.json`, then the publish report, then `resolve.json` last
   (item 5), and then the "published" stamp last (item 6). Both are called "last"; the text keeps
   both as the design has them, `resolve.json` last of the files and the stamp last of all.
-- **The publish note is worded twice (S04-072 and S04-073 beside S09-002 and S09-003).**
+- **The publish note is worded once (S04-072 and S04-073).**
   [Chapter 4 § 4.10.2](../../package-format-v31.md#4102-notes-and-warnings-at-publish) words the
   publish note "…could run at once; this engine runs at most \<N\> per job…", and its unbounded note
-  "(loop '\<id\>' has no cap over a list known only at run time)", while
-  [chapter 8 § 8.8](../../package-format-v31.md#88-the-publish-note) says "\<ceiling\>" and "since
-  \<loop key\> has no maxParallel and reads a list of unknown length". Both are published, each under
-  its own id. Which wording is the sentence an engine writes is not settled.
+  "(loop '\<id\>' has no cap over a list known only at run time)"; S04-072 and S04-073 are the
+  ones said, and [chapter 8 § 8.8](../../package-format-v31.md#88-the-publish-note) quotes them.
+  S09-002 and S09-003, which worded them a second time, are retired by the owner's ruling on
+  Consultologist-Blazor#1549 and are not used.
 - **`publishedBy`'s "`ci` with the tag".**
   [Chapter 7 § 7.9](../../package-format-v31.md#79-the-publish-report)'s member table gave
   `publishedBy` as "`ci` with the tag, `editor`, `api` or `operator-migration`" without saying how
