@@ -32,7 +32,7 @@
       "output": "\"hot flushes\\njoint pain\""
     },
     {
-      "about": "§ 3.5.2 plain: a table's cells run together, separated by spaces.",
+      "about": "§ 3.5.2 plain: a table's cells are separated by a space.",
       "rule": {
         "plain": [
           "| Drug | Dose |\n|---|---|\n| Letrozole | 2.5 mg |"

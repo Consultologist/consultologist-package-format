@@ -2060,7 +2060,7 @@ version, pinned by golden tests and listed in `lock.json` (chapter 7). All are v
 | `trim` | `trim(x)` | text-like (see below) | leading and trailing whitespace removed | `null` |
 | `starts_with` | `starts_with(x, prefix)` | `boolean` | ordinal, case-sensitive prefix test; on Markdown, of the source | `false` if either is `null` |
 | `ends_with` | `ends_with(x, suffix)` | `boolean` | ordinal, case-sensitive suffix test | `false` if either is `null` |
-| `plain` | `plain(x)` | `plaintext` | Markdown converted to plain text by the same conversion as plain-text output (Markdig with the 31 bundle of § 2.5.2, HTML off, so raw HTML and a generic attribute's `{…}` stay as text); a plain-text operand is returned unchanged | `null` |
+| `plain` | `plain(x)` | `plaintext` | Markdown converted to plain text by the same conversion as plain-text output (Markdig with the 31 bundle of § 2.5.2, HTML off, so raw HTML and a generic attribute's `{…}` stay as text); a table's cells are separated by a space, so a word search over the result cannot match across two cells; a plain-text operand is returned unchanged | `null` |
 | `matches` | `matches(x, pattern)` | `boolean` | § 3.5.3 | `false` if `x` is `null` |
 | `has_word` | `has_word(x, word)` | `boolean` | § 3.5.3 | `false` if `x` is `null` |
 

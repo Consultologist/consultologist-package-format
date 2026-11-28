@@ -143,6 +143,21 @@
       },
       "data": {},
       "output": "false"
+    },
+    {
+      "about": "§ 3.5.3 has_word: over plain of a table, the end of one cell and the start of the next are not one word.",
+      "rule": {
+        "has_word": [
+          {
+            "plain": [
+              "| Head | Other |\n|---|---|\n| Spa | in |"
+            ]
+          },
+          "Spain"
+        ]
+      },
+      "data": {},
+      "output": "false"
     }
   ]
 }
