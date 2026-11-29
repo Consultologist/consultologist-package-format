@@ -1092,7 +1092,7 @@ macro read in an expression rather than placed) is the dialect's, judged by the 
 packages. `A11-013` (a `judgement` node whose prompt asks nothing) is the dialect's too, one case, 2 packages.
 `A11-014` (an agent's `onInvalid` that is not `retry` or `fail`) is the reader's, one case, 2 packages.
 `A11-010` and `A11-011` are publish warnings, as `S07-014` is: a package that gets them is
-accepted, so they have no case. `A11-015` to `A11-019` are said by the operator's bulk publish, not by publish, so
+accepted, so they have no case. `A11-015` to `A11-020` are said by the operator's bulk publish, not by publish, so
 they have no case. The area's sentences are:
 
 | Id | Said | Sentence | Rule |
@@ -1116,6 +1116,7 @@ they have no case. The area's sentences are:
 | `A11-017` | the bulk publish | *"The engine did not answer for this package; check whether it was published before sending this list."* | the bulk publish's owners' list, for a package whose row is `unknown: <fault>`: the engine did not answer the request that sent it (an error status, a timeout, a lost answer), so a run that publishes may have published it; the operator checks its version on the engine before the list is sent ([chapter 10 § 10.8](../../package-format-v31.md#108-a-package-that-stays-at-30-and-what-its-owner-is-told)); the operator's, so it has no case |
 | `A11-018` | the bulk publish | *"Your signature has \<n> lines. From specVersion 31, end each line with \\, or leave a blank line between them."* | the bulk publish's owners' list, once for an owner whose chosen signature block has a single line ending inside a paragraph, which 31 reads as a space where 30 broke the line; `<n>` is the block's count of lines that are not blank, and its text is never written; a block whose lines end with `\` or are separated by a blank line is not told ([chapter 10 § 10.8](../../package-format-v31.md#108-a-package-that-stays-at-30-and-what-its-owner-is-told); ruled by the owner on [#1543](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2); said to the owner, so it has no case |
 | `A11-019` | the bulk publish | *"Your closing has \<n> lines. From specVersion 31, end each line with \\, or leave a blank line between them."* | the same as `A11-018`, for the account's closing |
+| `A11-020` | the bulk publish | *"In '\<package>', a value now starts its own paragraph in \<files>: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending."* | the bulk publish's owners' list, last, once per package whose answer names files where the migration moved a read to its own paragraph (`A10-093`'s files, the operator's hand edits counted again); `<files>` are joined by `, ` in ordinal order, and no read's text is written ([chapter 10 § 10.8](../../package-format-v31.md#108-a-package-that-stays-at-30-and-what-its-owner-is-told); ruled by the owner on [#1549](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 4); said to the owner, so it has no case |
 
 **The publish report and the stamp (Task 22).** Each `compiled-documents` case also holds what publish
 writes beside the pair in a version's folder: `publish-report.json`
