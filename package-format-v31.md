@@ -3739,7 +3739,9 @@ before it when that line's last tag closes `~}}` with only spaces and tabs after
 line but for stepped-over tags, spaces and tabs (`Dear {{# … ~}}` above the signature, R-W6). The line named is the
 read's own. `{{~` removes no line ending (the composer's test pins it), so `{{~ x }}` with only white space before it is
 accepted, and `Sincerely,` above `{{~ profile.signature }}` is W-3's blank-line warning, not a refusal; a `~}}` before a
-blank line, or at the body's end, trims nothing that is text. A prompt and a part are not judged. A renderer whose
+blank line, or at the body's end, trims nothing that is text, and is accepted; before a blank line it still removes
+one of the two line endings, so once rendered the value and the text below it are one line ending apart, not a blank
+line (leave the `~` off to keep the blank line). A prompt and a part are not judged. A renderer whose
 `format` is `markdown_block` piped inside a line is still only warned (W-2, § 5.5.4): its output begins with its own
 line endings. This is the mistake the two formats exist to catch: a letter puts `Sincerely,` and the signature each on
 its own line. The migration separates such a read from the text beside it by a blank line ([chapter 10](#101-what-the-rewrite-does-mechanically)).
@@ -6905,7 +6907,10 @@ since a field is always read after `.value`, so 30's `title` fields keep their n
   package the engine did not answer for (an error status, a timeout, a lost answer) may have been published; the bulk
   publish records it *"unknown: \<fault\>"* and lists it for the operator to check before the notification is sent
   (`A11-017`: *"The engine did not answer for this package; check whether it was published before sending this
-  list."*).
+  list."*). A storage fault in the publish is the engine's 500, so the row is `unknown`; a rerun after one that came
+  once the version was stamped and the latest pointer moved, but before the pin did, publishes nothing again: the pin
+  moves to the version whose stamp says it was migrated from the pinned version, and the answer is `published` with
+  it ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), 13).
 - **A migrated version is recorded as a migration:** its publish record says
   *"migrated by the operator from \<old version\>"*, with the byte-equivalence report and the list
   of hand edits attached.

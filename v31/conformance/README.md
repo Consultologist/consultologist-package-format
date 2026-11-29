@@ -980,9 +980,7 @@ implementation's `A10-` sentence. A reason fills `S10-002`'s `<reason>` (*"Hand 
 \<member>: \<reason>."*); a notice stands alone; a refusal stops the migration (or, for `A10-043`,
 `A10-044`, `A10-052` and `A10-062`, a start). `A10-054` to `A10-057` are what a 31 job records and sends
 for the delivery that keeps 30's promise ([chapter 6 § 6.8](../../package-format-v31.md#68-delivery)).
-`A10-009` is not used, nor is `A10-032`, retired when a 30 classifier's format became the enum of its values (Consultologist-Blazor#1508), nor `A10-092`, retired when a body a prompt reads or places became a hard-break site like any other (Consultologist-Blazor#1543, ruling 1). The area's sentences are:
-
-The sentence ids `S09-002` and `S09-003` are not used either: they worded the publish note a second time, and were retired by Consultologist-Blazor#1549 (ruling 9) in favour of `S04-072` and `S04-073`.
+`A10-009` is not used, nor is `A10-032`, retired when a 30 classifier's format became the enum of its values (Consultologist-Blazor#1508), nor `A10-092`, retired when a body a prompt reads or places became a hard-break site like any other (Consultologist-Blazor#1543, ruling 1). The sentence ids `S09-002` and `S09-003` are not used either: they worded the publish note a second time, and were retired by Consultologist-Blazor#1549 (ruling 9) in favour of `S04-072` and `S04-073`. The area's sentences are:
 
 | Id | Sentence | Rule |
 |---|---|---|
