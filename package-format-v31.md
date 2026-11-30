@@ -6241,8 +6241,10 @@ limits pass.
   ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3). Each
   cause has one **kind**, a word written the same everywhere: a retry's `error` and the node row's
   `failure` ([chapter 9](#9-the-record)). The kind is decided from the HTTP status and a fixed list
-  of error codes only, never the message text; an unknown code on a 400 is `rejected`, and a kind
-  the engine doesn't know is `server-error`.
+  of error codes only, never the message text: a 400's `error.code` is matched against
+  `content_filter` and `context_length_exceeded`; an unknown code on a 400, or a body that isn't
+  JSON of that shape, is `rejected`, and a kind the engine doesn't know is `server-error`. An
+  attempt sends its request once: a 400 is not sent again in another form.
 
   | Cause | Kind | Tried again? | What the clinician reads (§ 8.13) |
   |---|---|---|---|
@@ -6252,9 +6254,9 @@ limits pass.
   | no connection | `connection` | yes, `serviceAttempts` in all | *"The model service couldn't be reached \<n\> times in a row. Run the workflow again later."* |
   | 401 or 403 | `access` | no | *"The model service refused this engine's access. Tell the operator."* |
   | 404 | `not-found` | no | *"The model service couldn't find something this workflow needs. Tell the operator."* |
-  | 400 with code `content_filter`, or a 200 the content filter ended | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
-  | 400, the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
-  | any other 4xx | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
+  | 400 with code `content_filter`, or a 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`; its status is 200) | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
+  | 400 with code `context_length_exceeded`: the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
+  | any other 4xx (408, 409 and 425 too) | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
 
   The record keeps the kind of the failure that ended the step and the last answer's HTTP status
   (`null` for a timeout or no connection), never the service's message or any text.
@@ -6396,7 +6398,11 @@ After the last, the result is marked `failed`, the operator is alerted (§ 8.12)
 Minimal, on Application Insights, **lengths and hashes only, never text.** Alerts are emailed to
 the operator:
 
-- **Any failed job.**
+- **Any failed job.** When the model service ended it, the alert also names the cause (the kind of
+  § 8.7), the last answer's HTTP status (`none` for a timeout or no connection) and a link to that
+  kind's section of the operator's guide (`docs/model-service-errors.md` in the engine's
+  repository), which says what to check. The alert still holds no text from an input, a model or a profile, and
+  nothing the service said.
 - **429 waiting** passing 5 minutes in one job (§ 8.7).
 - **A job reaching 80% of the 30-minute limit** (24 minutes).
 - **A failed publish or an exporter warning.**
