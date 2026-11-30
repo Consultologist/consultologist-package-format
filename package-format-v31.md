@@ -6207,7 +6207,7 @@ What changes at 31:
   (`ConsultGenerationEngine`'s pending-task loop); at 31 it dispatches only up to the free slots
   and waits on `Task.WhenAny` for the next free one.
 - **The record** holds the ceiling in force at job start, once, in the job header's `limits`
-  beside the other limits of § 8.7 ([chapter 9 § 9.1](#91-what-a-31-jobs-record-pins)); the peak
+  beside the other limits of § 8.7 ([chapter 9](#9-the-record)); the peak
   concurrency actually reached is kept in telemetry only.
 - **Applies to 31 only.** Packages at 5–30 keep today's scheduling, so the old path is unchanged
   until it retires.
@@ -6353,7 +6353,7 @@ time is bounded by the items limit, so no path is unbounded for this count. Past
 
 So rows don't record a build: the job header's `engineCommit` and `engineRelease` hold for every
 row, and `versionsRan` takes exactly `lock.json`'s shape
-([chapter 9 § 9.1](#91-what-a-31-jobs-record-pins)). Time a job spends waiting behind a drain
+([chapter 9](#9-the-record)). Time a job spends waiting behind a drain
 doesn't count towards its job limit (§ 8.7).
 
 ### 8.10 Where the record is written
@@ -6434,7 +6434,8 @@ every sentence of this format with its audience. `<…>` marks a placeholder.
   node's row with the error's kind and shown in History:
   *"The model service \<timed out | returned an error | couldn't be reached\> \<n\> times in a row. Run the workflow again later."*
 - A node whose call failed for a reason no retry changes (§ 8.7), at once, recorded on the node's
-  row with the failure's kind and status and shown in History, one sentence per kind, with no link:
+  row with the failure's kind and status and shown in History, one sentence per kind, with no link
+  (the pages show two links beside it, § 8.15):
   `access`: *"The model service refused this engine's access. Tell the operator."*;
   `not-found`: *"The model service couldn't find something this workflow needs. Tell the operator."*;
   `filtered`: *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*;
@@ -6490,6 +6491,17 @@ The sentences below belong to the app's pages. Each is used as written.
   Create page for that package: *"This workflow needs the web app"*.
 - History's job header, for a migrated version, carries the publish record's line:
   *"migrated by the operator from \<old version\>"*.
+- A failed job's sentence is shown as written on the Create page and in History's job header. When
+  a model-service failure ended a step (§ 8.7), two links stand beside it, never inside it, chosen
+  by the `failure.kind` of the first node row, in key order, whose `failure` is an object
+  ([chapter 9](#9-the-record)); with no such row, the sentence shows alone.
+  *What this means* opens that kind's section of the app's Help page (`/help#model-error-<kind>`),
+  which quotes the sentence and says in plain words what happened, whether running the workflow
+  again can help, and who to tell. *Email the operator*, for `access`, `not-found`, `filtered` and
+  `rejected`, whose sentences say to tell the operator, opens a new email to
+  `support@consultologist.ai`, never to the intake mailbox where an email starts a job, with only the
+  job id and the kind filled in:
+  `mailto:support@consultologist.ai?subject=Consultologist%20job%20<jobId>&body=Job%3A%20<jobId>%0AError%3A%20<kind>`.
 - History shows one banner per deliverable that was held, failed or blocked:
   *"\<deliverable label\> was blocked: check '\<check id\>' failed (\<check detail\>)."* A gate
   check that errored gives *"\<deliverable label\> was blocked: check '\<check id\>' could not run (\<error\>)."*
