@@ -6689,8 +6689,9 @@ what the migration reports. The migration is **one library rewrite from 30, chai
 versions:** a package older than 30 is first raised through the existing chain in the same run. It
 reads specVersion 30, never writes an unknown member ([chapter 1](#1-files-and-scopes)), and
 produces the migrated package as a folder ([chapter 1 § 1.2](#12-the-folder-layout)), a list of
-notices, a migration report (§ 10.11) and a snapshot test (§ 10.12). Byte-equivalence with 30 is
-reported, never a gate. The operator's procedure and the project's schedule are not part of the
+notices, a migration report (§ 10.11) and a snapshot test (§ 10.12). The comparison with 30 is a
+way to find problems, never a gate, and 31 is not required to match 30 byte for byte (§ 10.11). The
+operator's procedure and the project's schedule are not part of the
 format and are not in this document.
 
 ### 10.1 What the rewrite does mechanically
@@ -6912,10 +6913,11 @@ since a field is always read after `.value`, so 30's `title` fields keep their n
   moves to the version whose stamp says it was migrated from the pinned version, and the answer is `published` with
   it ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), 13).
 - **A migrated version is recorded as a migration:** its publish record says
-  *"migrated by the operator from \<old version\>"*, with the byte-equivalence report and the list
-  of hand edits attached.
+  *"migrated by the operator from \<old version\>"*, with the migration report attached: its hand
+  edits, its notices and the choices the package was migrated with (§ 10.11). The bulk publish
+  compares no text, so the report holds none ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), 2).
 - **Owners are told** before the migration that their packages will be migrated and that editing
-  returns with Milestone 41, and after it what changed, with the report and the hand edits. **The
+  returns with Milestone 41, and after it the notices and the hand edits. **The
   notice also says that 31 jobs are refused until the account's time zone is set, and when a
   profile field the package reads is missing** ([chapter 6 §§ 6.10.4 and 6.10.7](#6104-a-missing-field-refuses-the-job));
   those refusals apply to 31 jobs only. **An owner whose signature or closing has several lines is told** how to keep
@@ -7048,13 +7050,29 @@ are listed as expected differences, never silently accepted.
 
 ### 10.11 The migration report
 
+**What the comparison is for** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), 1 and 2). 31 is meant to be a more robust engine than
+30. 30 may hold errors that are only being found now, so 31 may differ from it. Comparing the two is
+a way to find problems, such as a model call whose result nothing uses. Matching 30 byte for byte is
+not required. An agent judges each difference and decides whether it is close enough: it records
+what 30 did, what 31 does, and why that is acceptable. **A difference still needs the owner** when
+31:
+- loses, changes or repeats clinical text;
+- releases something a check would have blocked;
+- makes a model call whose result nothing uses, or sends the model patient text that 30 didn't;
+- delivers to a different place, or delivers something 30 wouldn't have.
+
+The comparison and its tests stay as regression tests, and an expected-difference rule never hides
+a lost result.
+
 - **Reported, never a gate.** Each difference between the 30 package's prompts and deliverables and
   the migrated package's, rendered on fixed fictional inputs with model outputs stubbed, is listed
   with its file, its site and both texts' hashes, and marked **expected** where the rewrite
   declares and explains it (for example a whitespace form version 31 refuses, or a `!x` converted
   to `blank(x)`). An optional field that 30 left out and 31 sends as `null` (§ 10.5) is noted,
   never counted as a failure. The report **never blocks publish,** for public or account
-  packages.
+  packages. The comparison runs for the fixture packages and the public packages. The operator's
+  bulk publish compares no text, so an account package's report holds `texts: []` and counts of 0,
+  which mean *not compared*, not *no difference* ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), 2).
 - **What it also lists:** every renamed id (§ 10.6), every `_macro` suffix (§ 10.3), every `!x`
   converted to `blank(x)` (§ 10.10), every suggestion made, and every node whose `reproducible` claim at 30 differed. Each is a string of `notices` in the report (below), so a notice that needs no edit is listed, never lost between the hand edits and the compared texts.
 - **Expected differences.** A difference is marked **expected** only when the rewrite declares it and
