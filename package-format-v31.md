@@ -6207,7 +6207,7 @@ What changes at 31:
   (`ConsultGenerationEngine`'s pending-task loop); at 31 it dispatches only up to the free slots
   and waits on `Task.WhenAny` for the next free one.
 - **The record** holds the ceiling in force at job start, once, in the job header's `limits`
-  beside the other limits of § 8.7 ([chapter 9](#9-the-record)); the peak
+  beside the other limits of § 8.7 ([chapter 9 § 9.1](#91-what-a-31-jobs-record-pins)); the peak
   concurrency actually reached is kept in telemetry only.
 - **Applies to 31 only.** Packages at 5–30 keep today's scheduling, so the old path is unchanged
   until it retires.
@@ -6353,7 +6353,7 @@ time is bounded by the items limit, so no path is unbounded for this count. Past
 
 So rows don't record a build: the job header's `engineCommit` and `engineRelease` hold for every
 row, and `versionsRan` takes exactly `lock.json`'s shape
-([chapter 9](#9-the-record)). Time a job spends waiting behind a drain
+([chapter 9 § 9.1](#91-what-a-31-jobs-record-pins)). Time a job spends waiting behind a drain
 doesn't count towards its job limit (§ 8.7).
 
 ### 8.10 Where the record is written
