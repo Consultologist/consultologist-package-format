@@ -3288,7 +3288,8 @@ the production item's id (chapter 6). The deliverable is `deliverable.emr.consul
   the smaller of the ceiling and the product of the caps along its nesting path.
 - **429 responses and other service failures** are retried with back-off and recorded as retries
   on the node's row. A node fails after 10 minutes of waiting on 429s in total, or after 5
-  attempts for another failure, and a job fails if it hasn't finished 30 minutes after its
+  attempts for a 5xx response, a timeout or no connection (a failure no retry changes, such as a
+  401, fails it at once), and a job fails if it hasn't finished 30 minutes after its
   orchestration started;
   all three are engine settings ([chapter 8 § 8.7](#87-retries-and-limits)).
 - **At publish, a note rather than a refusal** when nested caps multiply past the engine's
@@ -6233,12 +6234,30 @@ limits pass.
 - **A 429 from the model deployment is retried** after the response's `retry-after` (or
   `retry-after-ms`) when present; otherwise with back-off from 5 seconds, doubling, capped at
   60 seconds, with jitter. **The node fails after 10 minutes** of waiting on 429s in total.
-- **Other service failures** (a 5xx response, a 401 or a 403 from the model deployment, a timeout,
-  no connection) are retried with the same
-  back-off, **5 attempts** in all; then the node fails. The record keeps the last error's kind,
-  never its content: for a 401 or a 403 the kind is `5xx`, the closed set's value for an error
-  response ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 10). This replaces the activity's three attempts today
-  (`AgentActivityRetryOptions`) for agent calls at 31.
+- **Other service failures** (a 5xx response, a timeout, no connection) are retried with the same
+  back-off, **5 attempts** in all; then the node fails. This replaces the activity's three attempts
+  today (`AgentActivityRetryOptions`) for agent calls at 31.
+- **A failure no retry changes fails the node at once,** with no retry
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3). Each
+  cause has one **kind**, a word written the same everywhere: a retry's `error` and the node row's
+  `failure` ([chapter 9](#9-the-record)). The kind is decided from the HTTP status and a fixed list
+  of error codes only, never the message text; an unknown code on a 400 is `rejected`, and a kind
+  the engine doesn't know is `server-error`.
+
+  | Cause | Kind | Tried again? | What the clinician reads (§ 8.13) |
+  |---|---|---|---|
+  | 429 | `capacity` | yes, for `capacityWaitMinutes` in all | *"The model service stayed busy for \<n\> minutes. Run the workflow again later."* |
+  | 5xx | `server-error` | yes, `serviceAttempts` in all | *"The model service returned an error \<n\> times in a row. Run the workflow again later."* |
+  | a timeout | `timeout` | yes, `serviceAttempts` in all | *"The model service timed out \<n\> times in a row. Run the workflow again later."* |
+  | no connection | `connection` | yes, `serviceAttempts` in all | *"The model service couldn't be reached \<n\> times in a row. Run the workflow again later."* |
+  | 401 or 403 | `access` | no | *"The model service refused this engine's access. Tell the operator."* |
+  | 404 | `not-found` | no | *"The model service couldn't find something this workflow needs. Tell the operator."* |
+  | 400 with code `content_filter`, or a 200 the content filter ended | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
+  | 400, the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
+  | any other 4xx | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
+
+  The record keeps the kind of the failure that ended the step and the last answer's HTTP status
+  (`null` for a timeout or no connection), never the service's message or any text.
 - **A job fails if it hasn't finished 30 minutes after its orchestration started**
   (`startedAtUtc`), not after its creation or scheduling, so time spent queued or waiting behind a
   drain doesn't count. Real jobs took about 2 minutes at the median and 12 at the longest (22 jobs
@@ -6273,8 +6292,9 @@ limits pass.
   | `renderSteps` | 100,000 | steps per render |
 
 - **Every retry is recorded on the node's row** ([chapter 9](#9-the-record)): its time, the wait
-  applied, whether it was for capacity or a service failure, and the error's kind. No model text is
-  involved.
+  applied, whether it was for capacity or a service failure, and the error's kind. **The failure
+  that ended the step** is the row's `failure`: its kind and the last answer's HTTP status. No model
+  text is involved.
 - **A failed node fails its job;** nothing is half-delivered. The sentences are in § 8.13.
 
 ### 8.8 The publish note
@@ -6407,6 +6427,13 @@ every sentence of this format with its audience. `<…>` marks a placeholder.
 - A node whose call failed `serviceAttempts` (5) times for another reason (§ 8.7), recorded on the
   node's row with the error's kind and shown in History:
   *"The model service \<timed out | returned an error | couldn't be reached\> \<n\> times in a row. Run the workflow again later."*
+- A node whose call failed for a reason no retry changes (§ 8.7), at once, recorded on the node's
+  row with the failure's kind and status and shown in History, one sentence per kind, with no link:
+  `access`: *"The model service refused this engine's access. Tell the operator."*;
+  `not-found`: *"The model service couldn't find something this workflow needs. Tell the operator."*;
+  `filtered`: *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*;
+  `too-long`: *"This step's text is too long for the model. Shorten the inputs and run the workflow again."*;
+  `rejected`: *"The model service rejected this step's request. Tell the operator."*
 - A job not finished `jobMinutes` (30) after its orchestration started (§ 8.7), shown in History:
   *"The job didn't finish within \<n\> minutes. Run the workflow again later."* Each row still
   running is recorded *"cancelled: the job didn't finish within \<n\> minutes"*.
@@ -6681,6 +6708,9 @@ sentence in `stateReason`, and a deliverable's row does the same; the sentences 
   *"The model service \<timed out | returned an error | couldn't be reached\> \<n\> times in a row."*;
   and a job past its time limit: *"The job didn't finish within \<n\> minutes."* History adds
   *"Run the workflow again later."* ([chapter 8 § 8.13](#813-sentences-the-engine-shows)).
+- A node failed by the model service for a reason no retry changes ([chapter 8 § 8.7](#87-retries-and-limits))
+  holds that kind's sentence in full, as [chapter 8 § 8.13](#813-sentences-the-engine-shows) gives
+  it, and its row's `failure` holds the kind and the HTTP status.
 
 ## 10. Migration (30 → 31)
 
@@ -7635,6 +7665,11 @@ running a workflow).
 | S09-017 | 8 · Delivery at the end | *"Couldn't send to \<destination\>. Copy the note instead."* | clinician |
 | S09-018 | 8 · Every deploy is preceded by a drain | *"Waiting for an update to finish"* | clinician |
 | S09-019 | 8 · Delivery at the end | *"Delivering…"* | clinician |
+| S09-020 | 8 · Sentences the engine shows | *"The model service refused this engine's access. Tell the operator."* | clinician |
+| S09-021 | 8 · Sentences the engine shows | *"The model service couldn't find something this workflow needs. Tell the operator."* | clinician |
+| S09-022 | 8 · Sentences the engine shows | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* | clinician |
+| S09-023 | 8 · Sentences the engine shows | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* | clinician |
+| S09-024 | 8 · Sentences the engine shows | *"The model service rejected this step's request. Tell the operator."* | clinician |
 | S10-001 | 10 · Hand edits, with notices | *"written; hand edits remain"* | author |
 | S10-002 | 10 · Hand edits, with notices | *"Hand edit needed in \<file\>, \<member\>: \<reason\>."* | author |
 | S10-003 | 10 · What the converter refuses, and `!x` on text | *"The condition '\<expression\>' uses \<construct\>, which has no JSON Logic form at 31: rewrite it by hand."* | author |

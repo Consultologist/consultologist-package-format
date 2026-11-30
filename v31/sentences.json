@@ -2592,6 +2592,41 @@
       "audience": "clinician"
     },
     {
+      "id": "S09-020",
+      "part": "09",
+      "section": "9. Refusals and notes",
+      "sentence": "The model service refused this engine's access. Tell the operator.",
+      "audience": "clinician"
+    },
+    {
+      "id": "S09-021",
+      "part": "09",
+      "section": "9. Refusals and notes",
+      "sentence": "The model service couldn't find something this workflow needs. Tell the operator.",
+      "audience": "clinician"
+    },
+    {
+      "id": "S09-022",
+      "part": "09",
+      "section": "9. Refusals and notes",
+      "sentence": "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.",
+      "audience": "clinician"
+    },
+    {
+      "id": "S09-023",
+      "part": "09",
+      "section": "9. Refusals and notes",
+      "sentence": "This step's text is too long for the model. Shorten the inputs and run the workflow again.",
+      "audience": "clinician"
+    },
+    {
+      "id": "S09-024",
+      "part": "09",
+      "section": "9. Refusals and notes",
+      "sentence": "The model service rejected this step's request. Tell the operator.",
+      "audience": "clinician"
+    },
+    {
       "id": "S10-001",
       "part": "10",
       "section": "1.4 Hand edits, with notices",
