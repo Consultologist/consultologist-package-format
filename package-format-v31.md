@@ -6257,6 +6257,7 @@ limits pass.
   | 400 with code `content_filter`, or a 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`; its status is 200) | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
   | 400 with code `context_length_exceeded`: the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
   | any other 4xx (408, 409 and 425 too) | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
+  | a 200 whose reply the model didn't finish: it reached its length limit (`status: incomplete`, `incomplete_details.reason: max_output_tokens`; its status is 200). The unfinished reply is never used ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1560), ruling 1) | `cut-off` | no | *"The model's reply for this step was cut off at its length limit. Tell the operator."* |
 
   The record keeps the kind of the failure that ended the step and the last answer's HTTP status
   (`null` for a timeout or no connection), never the service's message or any text.
@@ -6440,7 +6441,8 @@ every sentence of this format with its audience. `<…>` marks a placeholder.
   `not-found`: *"The model service couldn't find something this workflow needs. Tell the operator."*;
   `filtered`: *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*;
   `too-long`: *"This step's text is too long for the model. Shorten the inputs and run the workflow again."*;
-  `rejected`: *"The model service rejected this step's request. Tell the operator."*
+  `rejected`: *"The model service rejected this step's request. Tell the operator."*;
+  `cut-off`: *"The model's reply for this step was cut off at its length limit. Tell the operator."*
 - A job not finished `jobMinutes` (30) after its orchestration started (§ 8.7), shown in History:
   *"The job didn't finish within \<n\> minutes. Run the workflow again later."* Each row still
   running is recorded *"cancelled: the job didn't finish within \<n\> minutes"*.
@@ -6497,8 +6499,8 @@ The sentences below belong to the app's pages. Each is used as written.
   ([chapter 9](#9-the-record)); with no such row, the sentence shows alone.
   *What this means* opens that kind's section of the app's Help page (`/help#model-error-<kind>`),
   which quotes the sentence and says in plain words what happened, whether running the workflow
-  again can help, and who to tell. *Email the operator*, for `access`, `not-found`, `filtered` and
-  `rejected`, whose sentences say to tell the operator, opens a new email to
+  again can help, and who to tell. *Email the operator*, for `access`, `not-found`, `filtered`,
+  `rejected` and `cut-off`, whose sentences say to tell the operator, opens a new email to
   `support@consultologist.ai`, never to the intake mailbox where an email starts a job, with only the
   job id and the kind filled in:
   `mailto:support@consultologist.ai?subject=Consultologist%20job%20<jobId>&body=Job%3A%20<jobId>%0AError%3A%20<kind>`.
@@ -7688,6 +7690,7 @@ running a workflow).
 | S09-022 | 8 · Sentences the engine shows | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* | clinician |
 | S09-023 | 8 · Sentences the engine shows | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* | clinician |
 | S09-024 | 8 · Sentences the engine shows | *"The model service rejected this step's request. Tell the operator."* | clinician |
+| S09-025 | 8 · Sentences the engine shows | *"The model's reply for this step was cut off at its length limit. Tell the operator."* | clinician |
 | S10-001 | 10 · Hand edits, with notices | *"written; hand edits remain"* | author |
 | S10-002 | 10 · Hand edits, with notices | *"Hand edit needed in \<file\>, \<member\>: \<reason\>."* | author |
 | S10-003 | 10 · What the converter refuses, and `!x` on text | *"The condition '\<expression\>' uses \<construct\>, which has no JSON Logic form at 31: rewrite it by hand."* | author |

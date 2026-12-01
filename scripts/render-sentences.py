@@ -36,7 +36,7 @@ HEADING_OF = {
     "S09-014": "Sentences the engine shows", "S09-015": "Sentences the engine shows",
     "S09-020": "Sentences the engine shows", "S09-021": "Sentences the engine shows",
     "S09-022": "Sentences the engine shows", "S09-023": "Sentences the engine shows",
-    "S09-024": "Sentences the engine shows",
+    "S09-024": "Sentences the engine shows", "S09-025": "Sentences the engine shows",
     "S10-003": "What the converter refuses, and `!x` on text",
     "S10-004": "Hand edits, with notices",
     "S10-005": "A package that stays at 30, and what its owner is told",

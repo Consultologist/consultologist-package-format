@@ -2627,6 +2627,13 @@
       "audience": "clinician"
     },
     {
+      "id": "S09-025",
+      "part": "09",
+      "section": "9. Refusals and notes",
+      "sentence": "The model's reply for this step was cut off at its length limit. Tell the operator.",
+      "audience": "clinician"
+    },
+    {
       "id": "S10-001",
       "part": "10",
       "section": "1.4 Hand edits, with notices",
