@@ -1,10 +1,10 @@
 # Workflow Package Format — specVersion 31 (a folder of typed files, compiled)
 
-*specVersion 31 — preview. Published as part of `package-format@vYYYY.MM.N`; see `spec-versions.json`. 31 is listed under `preview` until the engine accepts it.*
+*specVersion 31 — supported. Published as part of `package-format@vYYYY.MM.N`; see `spec-versions.json`. 31 is listed under `supported`, and its files under `v31`.*
 
-Normative specification for `specVersion: 31` packages. 31 is a preview: it is listed under
-`preview` in `spec-versions.json` until the engine's accepted versions include it, and a package at
-31 is not yet accepted anywhere that accepts only the versions listed under `supported`. Unlike
+Normative specification for `specVersion: 31` packages. 31 is supported: `spec-versions.json`
+lists it under `supported` and names this document under `documents`, and the engine's accepted
+versions include it beside 5 to 30. Unlike
 versions 5 to 30, which refine one `manifest.json` version by version, 31 is a new package
 format, and this document is **a full grammar**: it restates everything a package at 31 is, and
 what the registry and the engine must do with it. A reader who has only this document and the
@@ -6121,11 +6121,13 @@ clinician sees the sentence there first.
 
 #### 8.3.1 The compiled-in lists
 
-- **The compiled-in list** stays `WorkflowPackageValidator.AcceptedSpecVersions` (publish) and
-  `WorkflowPackageStore.SupportedSpecVersions` (load), 5–30 today. **31 joins both lists only at
-  the bump,** the release that makes 31 accepted, made after a drain (§ 8.9).
-- **Before the bump, the preview setting admits 31 on dev alone** (§ 8.3.2).
-- **Production without the setting** answers a 31 publish or load with today's sentence:
+- **The compiled-in list** is `WorkflowPackageValidator.AcceptedSpecVersions` (publish) and
+  `WorkflowPackageStore.SupportedSpecVersions` (load), 5–31. **31 is in both lists:** the bump,
+  the release that makes 31 accepted, made after a drain (§ 8.9), added it.
+- **The engine has no preview versions,** so the preview setting (§ 8.3.2) is removed with the
+  bump, and a host that still lists 31 in it does not start.
+- **A version the engine does not admit** is answered at publish and load with S09-001, the
+  sentence written for 31 before the bump, naming the version refused, \<list\> now ending in 31:
   *"specVersion 31 is not supported: this engine accepts specVersion \<list\> (pre-v5 packages are archived; see registry-operations.md)."*
 
 #### 8.3.2 `WorkflowPackages__PreviewSpecVersions`
