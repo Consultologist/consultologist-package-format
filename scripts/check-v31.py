@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the specVersion 31 preview files. Exits 0 when every group passes, 1 otherwise.
+"""Checks the specVersion 31 files. Exits 0 when every group passes, 1 otherwise.
 
 Each group is a function check_<group>() -> list[str] of failures, registered in CHECKS.
 """
@@ -153,12 +153,14 @@ def check_constants():
     versions, errors = load(ROOT / "spec-versions.json")
     failures += errors
     if versions is not None:
-        expect(failures, "spec-versions.json preview", versions.get("preview", {}).get("31"),
-               {"document": "package-format-v31.md", "directory": "v31"})
-        if 31 in versions.get("supported", []):
-            failures.append("spec-versions.json: 31 is in supported")
-        if "31" in versions.get("documents", {}):
-            failures.append("spec-versions.json: 31 is in documents")
+        # Consultologist-Blazor#1571: 31 is supported, its document listed with the others and its files under v31.
+        if 31 not in versions.get("supported", []):
+            failures.append("spec-versions.json: 31 is not in supported")
+        expect(failures, "spec-versions.json documents.31", versions.get("documents", {}).get("31"),
+               "package-format-v31.md")
+        expect(failures, "spec-versions.json directories.31", versions.get("directories", {}).get("31"), "v31")
+        if "31" in versions.get("preview", {}):
+            failures.append("spec-versions.json: 31 is still under preview")
     return failures
 
 
