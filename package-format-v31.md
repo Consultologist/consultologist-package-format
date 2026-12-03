@@ -5353,8 +5353,8 @@ a compiled format against the dialect removes `propertyOrder` first (the dialect
 closed to anything else). A `resolve.json` written by an earlier 31 preview,
 before `propertyOrder`, does not fit `resolve.schema.json`. The engine still loads and serves such a
 version (a load checks the stamp's hashes, not the schema), and an object's `Fields` then come in the
-order `resolve.json` holds its properties, sorted, not the written order; while 31 is in preview, such a
-version is published again to have the written order.
+order `resolve.json` holds its properties, sorted, not the written order. Only dev's registry, where 31
+ran before the bump, can hold such a version; it is published again to have the written order.
 
 #### 7.2.3 `inputs`
 
@@ -6124,32 +6124,42 @@ clinician sees the sentence there first.
 - **The compiled-in list** is `WorkflowPackageValidator.AcceptedSpecVersions` (publish) and
   `WorkflowPackageStore.SupportedSpecVersions` (load), 5–31. **31 is in both lists:** the bump,
   the release that makes 31 accepted, made after a drain (§ 8.9), added it.
+- **The 5–30 reader reads 5–30 alone.** A 31 package is loaded from its compiled documents, never
+  read as a 5–30 `manifest.json`; the versions the 5–30 reader reads are a list of their own,
+  `WorkflowPackageManifestJson.ReaderSpecVersions`, 5–30.
 - **The engine has no preview versions,** so the preview setting (§ 8.3.2) is removed with the
-  bump, and a host that still lists 31 in it does not start.
-- **A version the engine does not admit** is answered at publish and load with S09-001, the
-  sentence written for 31 before the bump, naming the version refused, \<list\> now ending in 31:
+  bump: a host whose setting lists any value, 31 included, does not start.
+- **A version the engine does not admit** (4 or 32, for example) is answered at publish and load
+  with S09-001. Its row is written for 31, the version it answered before the bump:
   *"specVersion 31 is not supported: this engine accepts specVersion \<list\> (pre-v5 packages are archived; see registry-operations.md)."*
+  The engine writes the version it refuses where the row writes 31, and \<list\> ends in 31: for
+  32, *"specVersion 32 is not supported: this engine accepts specVersion \<list\> (pre-v5 packages are archived; see registry-operations.md)."*
+  with \<list\> ending *"… 29, 30 or 31"*.
 
 #### 8.3.2 `WorkflowPackages__PreviewSpecVersions`
 
-Version 31 is proven on `canada-east-ai-function-dev` first, with dev's own package registry, and
-production's registry never sees a 31 package until the bump.
+Before the bump, version 31 was proven on `canada-east-ai-function-dev` first, through this
+setting, with dev's own package registry, so production's registry saw no 31 package until the
+bump. An engine that admits 31 has no preview versions, so the setting lists nothing.
 
 | | |
 |---|---|
-| **Type** | a comma-separated list of integers, for example `31` |
-| **Unset or empty** | no preview versions: only the compiled-in list is admitted. This is production's value, always |
-| **Effect** | each listed version is admitted **beside** the compiled-in list, everywhere a version is checked: publish, import, load, job start, `WorkflowPackages/Current` |
-| **Allowed values** | only versions this build implements but has not yet released. In Milestone 39 that is `31` alone |
-| **Set on** | `canada-east-ai-function-dev` only |
+| **Type** | a comma-separated list of integers |
+| **Unset or empty** | no preview versions: only the compiled-in list is admitted. Since the bump this is the only value an engine starts with |
+| **Effect** | in a build that has preview versions, each listed version is admitted **beside** the compiled-in list, everywhere a version is checked: publish, import, load, job start, `WorkflowPackages/Current` |
+| **Allowed values** | only versions the build implements but has not yet released. Before the bump that was `31` alone; since the bump there are none |
+| **Set on** | no app. Before the bump, `canada-east-ai-function-dev` alone, with `31` |
 | **Removed** | at the bump, when 31 joins the compiled-in list |
 
-- **A listed version this build doesn't implement** stops the host at startup, naming the setting
+- **A listed version the build doesn't implement** stops the host at startup, naming the setting
   and the value: a typo must not silently admit nothing, and an unimplemented version must never
   be admitted.
+- **A listed version the build already admits** (one in its compiled-in lists, 31 since the bump)
+  stops the host at startup in the same way, and says to remove the setting.
 - **The engine attestation** (`EngineAttestation`) lists preview versions separately, as
   `PreviewSpecVersions`, beside `AcceptedSpecVersions` and `SupportedSpecVersions`, so an
-  attestation never presents a preview version as released.
+  attestation never presents a preview version as released. Since the bump `AcceptedSpecVersions`
+  holds 31 and `PreviewSpecVersions` is empty.
 
 ### 8.4 Scheduling
 
@@ -6469,7 +6479,8 @@ every sentence of this format with its audience. `<…>` marks a placeholder.
   *"The compiled workflow \<package\>@\<version\> doesn't match its lock, so it can't be run. Tell the operator."*
 - A compiled package whose hash doesn't match the version's published hash:
   *"The compiled workflow \<package\>@\<version\> doesn't match its published hash, so it can't be run. Tell the operator."*
-- 31 not admitted (production before the bump), today's sentence:
+- A version the engine does not admit (§ 8.3.1), written for 31, the engine writing the version it
+  refuses in 31's place:
   *"specVersion 31 is not supported: this engine accepts specVersion \<list\> (pre-v5 packages are archived; see registry-operations.md)."*
 - A node that waited on 429s for `capacityWaitMinutes` (10) in all fails, and its job with it
   (§ 8.7), recorded on the node's row and shown in History:
