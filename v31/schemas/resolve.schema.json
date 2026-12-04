@@ -1,0 +1,1688 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:consultologist:spec:31:schema:resolve",
+  "title": "resolve.json",
+  "description": "The package as checked: the only document the engine loads for a version 31 package. Written only by publish, canonical, with no timestamp. Every member is present; null means deliberately none.",
+  "type": "object",
+  "required": [
+    "documentVersion",
+    "specVersion",
+    "package",
+    "derivedFrom",
+    "title",
+    "description",
+    "tags",
+    "sourceHash",
+    "lock",
+    "requires",
+    "needs",
+    "inputs",
+    "inputOrder",
+    "formats",
+    "formatHashes",
+    "typeHashes",
+    "bindings",
+    "nodes",
+    "checks",
+    "functions",
+    "renderers",
+    "snippets",
+    "macros",
+    "deliverables",
+    "graph",
+    "run",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "documentVersion": {
+      "const": 1,
+      "description": "The shape of resolve.json itself; 1 at 31."
+    },
+    "specVersion": {
+      "const": 31,
+      "description": "31. It alone identifies the rules."
+    },
+    "package": {
+      "$ref": "#/$defs/package",
+      "description": "The package name and its version tag."
+    },
+    "derivedFrom": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The manifest's derivedFrom, carried under the same name: the name@version this package was copied from, or null if none. A member that only steers publish (chapter 7 § 7.2.2)."
+    },
+    "title": {
+      "type": "string",
+      "description": "The manifest's title; the package's name when the manifest's title is null."
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The manifest's description; null when it has none."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The manifest's tags; [] for none."
+    },
+    "sourceHash": {
+      "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256",
+      "description": "The hash of the source as published."
+    },
+    "lock": {
+      "const": "lock.json",
+      "description": "The companion's file name in the same folder."
+    },
+    "requires": {
+      "$ref": "#/$defs/requires",
+      "description": "What the package needs from the engine."
+    },
+    "needs": {
+      "$ref": "#/$defs/needs",
+      "description": "What the account must provide."
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/input"
+      },
+      "propertyNames": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+      },
+      "description": "The package's inputs keyed by input id; {} for none."
+    },
+    "inputOrder": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+      },
+      "description": "The input ids in written order, the Create page's order; [] for none."
+    },
+    "formats": {
+      "type": "object",
+      "required": [
+        "$defs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$defs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/bundledFormat"
+          },
+          "propertyNames": {
+            "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+          },
+          "description": "Every format the package uses, keyed by format id, each a JSON Schema keeping its $id, $schema and annotations; a reference inside one to another is that format's $id (a JSON Schema 2020-12 compound document), and #/$defs/<name> inside one is its own file's definition (chapter 7 § 7.2.4). Every object in one that has properties carries propertyOrder beside them (chapter 7 § 7.2.2)."
+        }
+      },
+      "description": "The formats bundle: one self-contained JSON Schema, a 2020-12 compound document."
+    },
+    "formatHashes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256"
+      },
+      "propertyNames": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+      },
+      "description": "Each bundled format's full hash, keyed by format id."
+    },
+    "typeHashes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256"
+      },
+      "propertyNames": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+      },
+      "description": "Each bundled format's type hash, keyed by format id."
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/binding"
+        },
+        "propertyNames": {
+          "enum": [
+            "generated"
+          ]
+        },
+        "description": "Producer to binding."
+      },
+      "propertyNames": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+      },
+      "description": "The attested agent serving each format and producer an agent node uses, keyed by format id then producer; {} when the package has no agent node."
+    },
+    "nodes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^node\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      },
+      "description": "Every production node, flat, keyed by rooted key."
+    },
+    "checks": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^check\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      },
+      "description": "Every check and check loop, flat, keyed by rooted key; {} for none."
+    },
+    "functions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/function"
+      },
+      "propertyNames": {
+        "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+      },
+      "description": "Each function keyed by function id, with its own flat nodes map; {} for none."
+    },
+    "renderers": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^renderer\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      },
+      "description": "The package's renderers, and each built-in renderer the package uses embedded under renderer.<id> with the registry's header and body, keyed by rooted key; {} for none."
+    },
+    "snippets": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^snippet\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "patternProperties": {
+        "^snippet\\.[a-z][a-z0-9_]*$": {
+          "$ref": "#/$defs/snippet"
+        },
+        "^snippet\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$": {
+          "$ref": "#/$defs/snippetItem"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Every snippet and snippet folder, keyed by rooted key; {} for none. A key of one segment is a snippet or a folder (closed); a key of two is a folder's item (open to its format's members)."
+    },
+    "macros": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^macro\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      },
+      "description": "Every macro and macro folder, keyed by rooted key; {} for none."
+    },
+    "deliverables": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^deliverable\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/deliverable"
+      },
+      "description": "Every deliverable, keyed by its path (deliverable.emr.note)."
+    },
+    "graph": {
+      "type": "object",
+      "required": [
+        "edges",
+        "order"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "description": "The rooted key read from."
+              },
+              "to": {
+                "type": "string",
+                "description": "The rooted key that reads it."
+              },
+              "kind": {
+                "enum": [
+                  "reads",
+                  "if",
+                  "for",
+                  "ret",
+                  "placed",
+                  "calls",
+                  "aligned",
+                  "gates"
+                ],
+                "description": "The edge's kind."
+              }
+            },
+            "description": "One dependency."
+          },
+          "description": "Every dependency, from a node, check, input, run or profile read to what reads it."
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "One topological order of the rooted keys, ties broken by source order."
+        }
+      },
+      "description": "The derived dependency graph."
+    },
+    "run": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The run facts read anywhere, sorted; [] for none."
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/warning"
+      },
+      "description": "Every warning publish gave; [] for none."
+    }
+  },
+  "$defs": {
+    "package": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The package name."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v\\d{4}\\.(0[1-9]|1[0-2])\\.[1-9]\\d*$",
+          "description": "The package version, vYYYY.MM.N."
+        }
+      },
+      "description": "The package name and its version tag."
+    },
+    "warning": {
+      "type": "object",
+      "required": [
+        "sentence",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sentence": {
+          "type": "string",
+          "description": "The sentence word for word as publish gave it."
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The file path it concerns, or null for the package as a whole."
+        }
+      },
+      "description": "A warning publish gave."
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "agentName",
+        "agentVersion",
+        "via"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "agentName": {
+          "type": "string",
+          "description": "The attested agent's name in the agents catalogue."
+        },
+        "agentVersion": {
+          "type": "integer",
+          "description": "Its version."
+        },
+        "via": {
+          "enum": [
+            "format",
+            "custom"
+          ],
+          "description": "The binding route: format for a registry or catalogue format bound in agents/bindings.json, custom for a package's own format bound to the custom-format agent. producer is reserved at 31 and refused."
+        }
+      },
+      "description": "The attested agent serving one format for one producer."
+    },
+    "requires": {
+      "type": "object",
+      "required": [
+        "spec",
+        "evaluator",
+        "scriban",
+        "operations",
+        "kinds",
+        "features",
+        "agents"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "spec": {
+          "const": "31",
+          "description": "The spec version, \"31\"."
+        },
+        "evaluator": {
+          "type": "string",
+          "pattern": "^\\^\\d+\\.\\d+\\.\\d+$",
+          "description": "The JSON Logic evaluator's caret range."
+        },
+        "scriban": {
+          "type": "string",
+          "pattern": "^\\^\\d+\\.\\d+\\.\\d+$",
+          "description": "Scriban's caret range."
+        },
+        "operations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\^\\d+\\.\\d+\\.\\d+$"
+          },
+          "propertyNames": {
+            "enum": [
+              "size",
+              "blank",
+              "words",
+              "lines",
+              "lower",
+              "trim",
+              "starts_with",
+              "ends_with",
+              "plain",
+              "object",
+              "matches",
+              "has_word",
+              "terms_subset",
+              "all_pass",
+              "count_pass",
+              "days_between",
+              "years_between",
+              "add_days"
+            ]
+          },
+          "description": "Each built-in custom operation used, name to caret range; {} for none."
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "agent",
+              "rendered",
+              "computed",
+              "for",
+              "while",
+              "if",
+              "case",
+              "call"
+            ]
+          },
+          "description": "The node kinds used."
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "parallel",
+              "macro-markers",
+              "parts",
+              "run-spots",
+              "check-loops"
+            ]
+          },
+          "description": "The behaviours not tied to one kind that are used; [] for none."
+        },
+        "agents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "The attested agents the bindings name, agent name to its integer version, one version per agent; {} for none."
+        }
+      },
+      "description": "What the package needs from the engine: derived, never authored, and minimal."
+    },
+    "needs": {
+      "type": "object",
+      "required": [
+        "profile"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "name",
+              "credentials",
+              "organisation",
+              "signature",
+              "closing"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "The profile fields any template reads, sorted; [] for none."
+        }
+      },
+      "description": "What the account must provide."
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "label",
+        "description",
+        "format",
+        "required",
+        "channel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/label",
+          "description": "The display name of the input."
+        },
+        "description": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/description",
+          "description": "The input's help text as written: lines, or null for none."
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "$ref"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "$ref": {
+                  "type": "string",
+                  "pattern": "^#/\\$defs/[a-z][a-z0-9_]*$"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/compiledInline"
+            }
+          ],
+          "description": "A $ref into the formats bundle, { \"$ref\": \"#/$defs/<id>\" }, or the inline schema as compiled: the dialect's inline schema plus propertyOrder beside each properties (compiledInline); never a bare format id, which is rewritten to #/$defs/<id> (chapter 7 § 7.2.3)."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Whether the user must supply it."
+        },
+        "channel": {
+          "enum": [
+            "transcript",
+            "image",
+            "ambient-note",
+            "form",
+            null
+          ],
+          "description": "The content channel, or null for any input."
+        }
+      },
+      "description": "An input as written, with bare format ids rewritten to #/$defs/<id>."
+    },
+    "compiledInline": {
+      "description": "An inline format at a site, as resolve.json writes it (chapter 7 § 7.2.2): the dialect's inline schema (its keywords, closed to any other) plus propertyOrder, which every object that has properties carries beside them, and only there, at every depth. A reader checking it against the dialect removes propertyOrder first.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "object",
+                "array",
+                "null"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "enum": [
+                  "string",
+                  "number",
+                  "integer",
+                  "boolean",
+                  "object",
+                  "array",
+                  "null"
+                ]
+              },
+              "contains": {
+                "const": "null"
+              },
+              "not": {
+                "items": {
+                  "const": "null"
+                }
+              }
+            }
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/compiledInline"
+          }
+        },
+        "propertyOrder": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "The names of properties, each once, in the order the source writes them."
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "additionalProperties": {
+          "const": false
+        },
+        "items": {
+          "$ref": "#/$defs/compiledInline"
+        },
+        "anyOf": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/compiledInline"
+          }
+        },
+        "enum": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "contains": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "minContains": 2
+        },
+        "oneOf": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "urn:consultologist:spec:31:dialect#/$defs/labelledBranch"
+              },
+              {
+                "$ref": "urn:consultologist:spec:31:dialect#/$defs/nullBranch"
+              }
+            ]
+          },
+          "contains": {
+            "$ref": "urn:consultologist:spec:31:dialect#/$defs/labelledBranch"
+          },
+          "minContains": 2
+        },
+        "$ref": {
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9_]*|#/\\$defs/[^/]+)$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "format": {
+          "const": "date"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "object"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "type": {
+                    "type": "array",
+                    "contains": {
+                      "const": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "additionalProperties",
+              "required"
+            ]
+          }
+        }
+      ],
+      "dependentSchemas": {
+        "format": {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "string"
+            }
+          }
+        },
+        "$ref": {
+          "propertyNames": {
+            "enum": [
+              "$ref",
+              "title",
+              "description"
+            ]
+          }
+        },
+        "enum": {
+          "required": [
+            "type"
+          ],
+          "anyOf": [
+            {
+              "properties": {
+                "type": {
+                  "$ref": "urn:consultologist:spec:31:dialect#/$defs/stringType"
+                },
+                "enum": {
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "contains": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "$ref": "urn:consultologist:spec:31:dialect#/$defs/numberType"
+                },
+                "enum": {
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "contains": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "$ref": "urn:consultologist:spec:31:dialect#/$defs/integerType"
+                },
+                "enum": {
+                  "items": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "contains": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "oneOf": {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "$ref": "urn:consultologist:spec:31:dialect#/$defs/stringType"
+            }
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "enum",
+          "oneOf"
+        ]
+      },
+      "dependentRequired": {
+        "properties": [
+          "propertyOrder"
+        ],
+        "propertyOrder": [
+          "properties"
+        ]
+      },
+      "unevaluatedProperties": false
+    },
+    "bundledFormat": {
+      "description": "A bundled format, as resolve.json writes it (chapter 7 §§ 7.2.2, 7.2.4): its source format, whose $schema names the dialect, plus propertyOrder, which every object in it that has properties carries beside them, and only there, at every depth. Its other keywords are not judged here (the dialect judged the source at publish; a reference in the bundle is an $id, which the dialect's $ref pattern does not admit).",
+      "type": "object",
+      "dependentRequired": {
+        "properties": [
+          "propertyOrder"
+        ],
+        "propertyOrder": [
+          "properties"
+        ]
+      },
+      "properties": {
+        "propertyOrder": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "The names of properties, each once, in written order."
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/bundledFormat"
+          }
+        },
+        "items": {
+          "$ref": "#/$defs/bundledFormat"
+        },
+        "anyOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bundledFormat"
+          }
+        },
+        "$defs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/bundledFormat"
+          }
+        }
+      }
+    },
+    "function": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent",
+        "reads",
+        "runDependent",
+        "profileCarrying",
+        "modelDerived",
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/entry/properties/id"
+        },
+        "parent": {
+          "$ref": "#/$defs/entry/properties/parent"
+        },
+        "reads": {
+          "$ref": "#/$defs/entry/properties/reads"
+        },
+        "runDependent": {
+          "$ref": "#/$defs/entry/properties/runDependent"
+        },
+        "profileCarrying": {
+          "$ref": "#/$defs/entry/properties/profileCarrying"
+        },
+        "modelDerived": {
+          "$ref": "#/$defs/entry/properties/modelDerived"
+        },
+        "ret": {
+          "$ref": "#/$defs/entry/properties/ret"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The function's body as written: the rooted keys, local to the function, of the nodes it runs."
+        },
+        "nodes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^node\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/entry"
+          },
+          "description": "The function's own flat nodes map, keyed by rooted keys local to the function."
+        },
+        "label": {
+          "$ref": "#/$defs/entry/properties/label"
+        },
+        "description": {
+          "$ref": "#/$defs/entry/properties/description"
+        },
+        "format": {
+          "$ref": "#/$defs/entry/properties/format",
+          "description": "The function's result type (its ret's format), written as an entry's format is."
+        },
+        "formatHash": {
+          "$ref": "#/$defs/entry/properties/formatHash"
+        },
+        "typeHash": {
+          "$ref": "#/$defs/entry/properties/typeHash"
+        },
+        "inputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "description",
+              "format"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/entry/properties/label"
+              },
+              "description": {
+                "$ref": "#/$defs/entry/properties/description"
+              },
+              "format": {
+                "$ref": "#/$defs/entry/properties/format"
+              }
+            }
+          },
+          "description": "The function's inputs by id, each with its label, description and format."
+        },
+        "inputOrder": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+          },
+          "description": "The input ids in written order."
+        },
+        "uses": {
+          "$ref": "urn:consultologist:spec:31:schema:function-index#/properties/uses",
+          "description": "What the function reaches, by id: its snippets, macros, formats and renderers."
+        },
+        "snippets": {
+          "$ref": "#/properties/snippets",
+          "description": "The function's own snippets, as the package's."
+        },
+        "macros": {
+          "$ref": "#/properties/macros",
+          "description": "The function's own macros, as the package's."
+        },
+        "renderers": {
+          "$ref": "#/properties/renderers",
+          "description": "The function's own renderers, as the package's."
+        }
+      },
+      "description": "A function, closed: the derived members every entry carries (chapter 7 § 7.2.5), except that its body is a list of node keys and it holds a flat nodes map of its own; its own members are its header's (label, description, format, inputs, inputOrder, uses) and the derived formatHash, typeHash, snippets, macros and renderers."
+    },
+    "deliverable": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry"
+        },
+        {
+          "type": "object",
+          "required": [
+            "delivery",
+            "bundle",
+            "escapes"
+          ],
+          "properties": {
+            "delivery": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "email",
+                  "pdf",
+                  "emr",
+                  "zip"
+                ]
+              },
+              "description": "The delivery kinds its delivery folder's index.json writes, in order; [] when the folder writes none."
+            },
+            "bundle": {
+              "enum": [
+                "zip",
+                null
+              ],
+              "description": "The folder's bundle as its index.json writes it: \"zip\", or null when it writes none."
+            },
+            "escapes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "at"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The unit whose text holds the output (a placed snippet, snippet.<id>), or null for the deliverable's own body: as a runSpots entry's unit."
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "<line>:<column> of the output tag's {{ in that text, as a runSpots entry's at."
+                  }
+                }
+              },
+              "description": "Each output tag whose value composition escapes (chapter 6 § 6.6.4), in order of appearance with placed snippets expanded: in a markdown_block deliverable, an output of plain text, a string, a number or a boolean, and a placed plain-text snippet once, whole. [] for a plaintext or object deliverable."
+            }
+          }
+        }
+      ],
+      "description": "A deliverable entry: a flat-map entry that also carries delivery and bundle, as its delivery folder's index.json writes them (the engine loads only resolve.json), and escapes, the outputs composition escapes."
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent",
+        "reads",
+        "runDependent",
+        "profileCarrying",
+        "modelDerived"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id",
+          "description": "The bare id (the file or folder name)."
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "urn:consultologist:spec:31:schema:common#/$defs/rootedKey"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The enclosing flow node's rooted key; null at the top level."
+        },
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every path the entry reads, canonical and sorted."
+        },
+        "runDependent": {
+          "type": "boolean",
+          "description": "True when anything the entry reads is a run fact or a run-dependent value, transitively."
+        },
+        "profileCarrying": {
+          "type": "boolean",
+          "description": "True when the entry's value carries text a profile-reading macro body was substituted into, transitively."
+        },
+        "modelDerived": {
+          "type": "boolean",
+          "description": "True when the entry's value is computed from a model's output, directly or through other values."
+        },
+        "ret": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The returned node's rooted key; null on an if and a case, whose branches hold their own ret. On for, while, if, case and function entries."
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The Scriban body inline, \\n line endings; null for kinds with no body."
+        },
+        "bodyHash": {
+          "anyOf": [
+            {
+              "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "sha256: over the body's UTF-8 bytes; null when body is null."
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          },
+          "propertyNames": {
+            "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id"
+          },
+          "description": "On agent nodes: the node's parts keyed by part id, each with its if and its text (an array of lines); {} for none."
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "On agent nodes: the rooted ids of the macros its prompt places, its parts' text included, in order of appearance."
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "On agent nodes, rendered nodes and deliverables: each head a body writes (node.<...> or check.<...>) to the rooted key it names, only where the two differ; {} otherwise."
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          },
+          "description": "On agent nodes, rendered nodes and deliverables: every unit the body places, in order of appearance, placed units expanded in place."
+        },
+        "renders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/renderSite"
+          },
+          "description": "Each pipe step into a renderer, in order of appearance."
+        },
+        "runSpots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/runSpot"
+          },
+          "description": "Each run spot in the body, the {{run:<n>}} marker's n."
+        },
+        "plainConverts": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "if",
+              "expression",
+              "while",
+              "until"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "description": "On nodes, checks and deliverables: for each of if, expression, while and until the entry has non-null, whether each plain in its rule converts, in the evaluator's order; {} for an entry with none."
+        },
+        "formatHash": {
+          "anyOf": [
+            {
+              "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The resolved format's full hash, as in formatHashes; null for entries with no format."
+        },
+        "typeHash": {
+          "anyOf": [
+            {
+              "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The format's type hash, as in typeHashes; null with formatHash."
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "On for, while, if and case entries: the children's rooted keys, in order. (A function's nodes is its own map.)"
+        },
+        "then": {
+          "$ref": "#/$defs/branch",
+          "description": "On an if: the body that runs when the condition holds."
+        },
+        "else": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/branch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "On an if and a case: the body that runs otherwise; null for none."
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/caseBranch"
+          },
+          "description": "On a case: each branch, in order."
+        },
+        "kind": {
+          "enum": [
+            "agent",
+            "rendered",
+            "computed",
+            "call",
+            "for",
+            "while",
+            "if",
+            "case"
+          ],
+          "description": "The header's kind, as written."
+        },
+        "producer": {
+          "enum": [
+            "generated",
+            "computed"
+          ],
+          "description": "The header's producer, as written."
+        },
+        "label": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/label",
+          "description": "The header's label, as written."
+        },
+        "description": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/description",
+          "description": "The header's description, as written; null for none."
+        },
+        "format": {
+          "$ref": "#/$defs/input/properties/format",
+          "description": "The header's format with a bare format id rewritten to { \"$ref\": \"#/$defs/<id>\" } (chapter 7 § 7.2.3), or its inline schema."
+        },
+        "reproducible": {
+          "type": "boolean",
+          "description": "The header's reproducible, as written."
+        },
+        "if": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/condition",
+          "description": "The header's if, canonicalised and with its keys rooted; null for always. On a flow node of kind if it is the decision."
+        },
+        "onInvalid": {
+          "$ref": "urn:consultologist:spec:31:schema:node-agent#/properties/onInvalid",
+          "description": "On agent nodes: the header's onInvalid."
+        },
+        "failIfEmpty": {
+          "$ref": "urn:consultologist:spec:31:schema:node-agent#/properties/failIfEmpty",
+          "description": "On agent nodes: the header's failIfEmpty."
+        },
+        "ordered": {
+          "$ref": "urn:consultologist:spec:31:schema:node-agent#/properties/ordered",
+          "description": "On agent nodes: the header's ordered."
+        },
+        "expression": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/jsonLogic",
+          "description": "On computed nodes and checks: the header's expression, canonicalised and with its keys rooted."
+        },
+        "while": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/jsonLogic",
+          "description": "On a while: the header's while, canonicalised and with its keys rooted."
+        },
+        "function": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/id",
+          "description": "On a call: the id of the function it runs."
+        },
+        "with": {
+          "$ref": "urn:consultologist:spec:31:schema:node-call#/properties/with",
+          "description": "On a call: the header's with, its reference strings rooted."
+        },
+        "in": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/referenceString",
+          "description": "On a for: the list it iterates, rooted."
+        },
+        "parallel": {
+          "$ref": "urn:consultologist:spec:31:schema:flow-for#/properties/parallel",
+          "description": "On a for: the header's parallel."
+        },
+        "maxParallel": {
+          "$ref": "urn:consultologist:spec:31:schema:flow-for#/properties/maxParallel",
+          "description": "On a for: the header's maxParallel."
+        },
+        "until": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/condition",
+          "description": "On a for and a while: the header's until, canonicalised and rooted; null for none."
+        },
+        "max": {
+          "$ref": "urn:consultologist:spec:31:schema:flow-for#/properties/max",
+          "description": "On a for and a while: the header's max (an integer on a while, null or an integer on a for)."
+        },
+        "itemLabel": {
+          "$ref": "urn:consultologist:spec:31:schema:flow-for#/properties/itemLabel",
+          "description": "On a for: the header's itemLabel."
+        },
+        "checkFirst": {
+          "$ref": "urn:consultologist:spec:31:schema:flow-while#/properties/checkFirst",
+          "description": "On a while: the header's checkFirst."
+        },
+        "case": {
+          "$ref": "urn:consultologist:spec:31:schema:common#/$defs/referenceString",
+          "description": "On a case: its subject, rooted."
+        },
+        "check": {
+          "$ref": "urn:consultologist:spec:31:schema:deliverable#/properties/check",
+          "description": "On a deliverable: the check that gates its release, or null."
+        },
+        "whenEmpty": {
+          "$ref": "urn:consultologist:spec:31:schema:deliverable#/properties/whenEmpty",
+          "description": "On a deliverable: what happens when its composed text is empty."
+        },
+        "input": {
+          "$ref": "#/$defs/input/properties/format",
+          "description": "On a renderer: the format it accepts, as a format is written here."
+        },
+        "instruction": {
+          "$ref": "urn:consultologist:spec:31:schema:macro#/properties/instruction",
+          "description": "On a macro: where to place it."
+        },
+        "items": {
+          "$ref": "urn:consultologist:spec:31:schema:snippet-folder-index#/properties/items",
+          "description": "On a snippet folder and a macro folder: its members by bare id, in order."
+        },
+        "delivery": {
+          "$ref": "#/$defs/deliverable/allOf/1/properties/delivery",
+          "description": "On deliverables only; defined with the deliverable."
+        },
+        "bundle": {
+          "$ref": "#/$defs/deliverable/allOf/1/properties/bundle",
+          "description": "On deliverables only; defined with the deliverable."
+        },
+        "escapes": {
+          "$ref": "#/$defs/deliverable/allOf/1/properties/escapes",
+          "description": "On deliverables only; defined with the deliverable."
+        }
+      },
+      "description": "A flat-map entry of a node, a check, a deliverable, a renderer, a macro or a macro folder, closed to unknown members: it holds every header member as written (canonicalised, rooted, a format as a $ref into formats) and the derived members (chapter 7 § 7.2.5), every one named here once. A snippet folder's items are not this definition: their members are the folder's format's (snippet)."
+    },
+    "placement": {
+      "type": "object",
+      "required": [
+        "site",
+        "within",
+        "if",
+        "plainConverts",
+        "form"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "type": "string",
+          "pattern": "^(part|snippet|macro|macro-folder)\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+          "description": "The unit placed: part.<id>, snippet.<id>, macro.<id> or macro-folder.<id>. A macro in a folder is preceded, once per entry, by its macro-folder."
+        },
+        "within": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The site whose text places it; null for the body itself."
+        },
+        "if": {
+          "description": "The unit's rule with keys rooted for this entry's place; null for none."
+        },
+        "plainConverts": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "description": "Whether each plain in that rule converts, in the evaluator's order."
+        },
+        "form": {
+          "enum": [
+            "block",
+            "inline",
+            null
+          ],
+          "description": "A macro's marker form; null for the other kinds."
+        }
+      },
+      "description": "One unit a body places."
+    },
+    "runSpot": {
+      "type": "object",
+      "required": [
+        "site",
+        "at",
+        "reads",
+        "unit",
+        "neutral"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The 1-based position, per entry, in order of appearance with placed units expanded in place."
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*:[1-9][0-9]*$",
+          "description": "<line>:<column> in the text of unit."
+        },
+        "reads": {
+          "type": "string",
+          "description": "The path the spot reads."
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The site whose text holds the spot; null for the body itself."
+        },
+        "neutral": {
+          "enum": [
+            "marker",
+            "text"
+          ],
+          "description": "What stands for the spot in the run-neutral render: marker for a raw run.* fact, a run-dependent computed value or for loop's value; text for a run-dependent rendered node, or a while, if, case or call whose ret is one."
+        }
+      },
+      "description": "A run spot."
+    },
+    "renderSite": {
+      "type": "object",
+      "required": [
+        "n",
+        "source",
+        "renderer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The 1-based position; the record's render:<n>."
+        },
+        "source": {
+          "type": "string",
+          "description": "The path piped; a later step's source is the step before it."
+        },
+        "renderer": {
+          "type": "string",
+          "description": "The renderer's id."
+        }
+      },
+      "description": "One pipe step into a renderer."
+    },
+    "branch": {
+      "type": "object",
+      "required": [
+        "nodes",
+        "ret"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The rooted keys of the branch's nodes, in order."
+        },
+        "ret": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The rooted key of the node the branch returns; null for an empty branch."
+        }
+      },
+      "description": "A body of an if or a case as compiled: { nodes, ret }, with keys."
+    },
+    "caseBranch": {
+      "type": "object",
+      "required": [
+        "when",
+        "nodes",
+        "ret"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "The subject's values this branch takes."
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The rooted keys of the branch's nodes, in order."
+        },
+        "ret": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The rooted key of the node the branch returns; null for an empty branch."
+        }
+      },
+      "description": "A case branch as compiled: { when, nodes, ret }."
+    },
+    "snippet": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent",
+        "reads",
+        "runDependent",
+        "profileCarrying",
+        "modelDerived"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/entry/properties/id"
+        },
+        "parent": {
+          "$ref": "#/$defs/entry/properties/parent"
+        },
+        "reads": {
+          "$ref": "#/$defs/entry/properties/reads"
+        },
+        "runDependent": {
+          "$ref": "#/$defs/entry/properties/runDependent"
+        },
+        "profileCarrying": {
+          "$ref": "#/$defs/entry/properties/profileCarrying"
+        },
+        "modelDerived": {
+          "$ref": "#/$defs/entry/properties/modelDerived"
+        },
+        "body": {
+          "$ref": "#/$defs/entry/properties/body"
+        },
+        "bodyHash": {
+          "$ref": "#/$defs/entry/properties/bodyHash"
+        },
+        "renders": {
+          "$ref": "#/$defs/entry/properties/renders"
+        },
+        "runSpots": {
+          "$ref": "#/$defs/entry/properties/runSpots"
+        },
+        "formatHash": {
+          "$ref": "#/$defs/entry/properties/formatHash"
+        },
+        "typeHash": {
+          "$ref": "#/$defs/entry/properties/typeHash"
+        },
+        "label": {
+          "$ref": "#/$defs/entry/properties/label"
+        },
+        "description": {
+          "$ref": "#/$defs/entry/properties/description"
+        },
+        "if": {
+          "$ref": "#/$defs/entry/properties/if"
+        },
+        "format": {
+          "$ref": "#/$defs/entry/properties/format"
+        },
+        "items": {
+          "$ref": "#/$defs/entry/properties/items"
+        }
+      },
+      "description": "A snippet or a snippet folder's own entry (snippet.<id>), closed: the members entry names that a snippet or a folder holds."
+    },
+    "snippetItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent",
+        "reads",
+        "runDependent",
+        "profileCarrying",
+        "modelDerived"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/entry/properties/id"
+        },
+        "parent": {
+          "$ref": "#/$defs/entry/properties/parent"
+        },
+        "reads": {
+          "$ref": "#/$defs/entry/properties/reads"
+        },
+        "runDependent": {
+          "$ref": "#/$defs/entry/properties/runDependent"
+        },
+        "profileCarrying": {
+          "$ref": "#/$defs/entry/properties/profileCarrying"
+        },
+        "modelDerived": {
+          "$ref": "#/$defs/entry/properties/modelDerived"
+        },
+        "body": {
+          "$ref": "#/$defs/entry/properties/body"
+        },
+        "bodyHash": {
+          "$ref": "#/$defs/entry/properties/bodyHash"
+        },
+        "renders": {
+          "$ref": "#/$defs/entry/properties/renders"
+        },
+        "runSpots": {
+          "$ref": "#/$defs/entry/properties/runSpots"
+        },
+        "formatHash": {
+          "$ref": "#/$defs/entry/properties/formatHash"
+        },
+        "typeHash": {
+          "$ref": "#/$defs/entry/properties/typeHash"
+        },
+        "label": {
+          "$ref": "#/$defs/entry/properties/label"
+        },
+        "description": {
+          "$ref": "#/$defs/entry/properties/description"
+        },
+        "if": {
+          "$ref": "#/$defs/entry/properties/if"
+        },
+        "format": {
+          "$ref": "#/$defs/entry/properties/format"
+        },
+        "items": {
+          "$ref": "#/$defs/entry/properties/items"
+        }
+      },
+      "description": "An item of a snippet folder (snippet.<folder>.<id>): the members entry names, and any other member the item's header holds, as the folder's format gives it (chapter 4 § 4.4), so this is the one open entry."
+    }
+  }
+}

@@ -39,7 +39,7 @@ jobs:
           # publish would leave the checked-in file disagreeing with the
           # published one silently. With them here the publish runs and, if the
           # version was not bumped, refuses out loud.
-          if echo "$CHANGED" | grep -qE '^(spec-versions\.json|package-format-v[0-9]+\.md|schemas/.+|conformance/.+)$'; then
+          if echo "$CHANGED" | grep -qE '^(spec-versions\.json|package-format-v[0-9]+\.md|schemas/.+|conformance/.+|v[0-9]+/.+)$'; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -76,6 +76,16 @@ jobs:
           import json,sys
           index = json.load(sys.stdin)
           print('published', index['version'], 'supporting', index['supported'])"
+          # Each version folder (31's v31/) went up in a batch: one of its files must be served.
+          python3 -c "
+          import json, pathlib
+          index = json.load(open('spec-versions.json'))
+          folders = set(index.get('directories', {}).values()) | {p['directory'] for p in index.get('preview', {}).values() if 'directory' in p}
+          for folder in sorted(folders): print(sorted(str(f) for f in pathlib.Path(folder).rglob('*') if f.is_file())[0])
+          " | while read -r FILE; do
+            curl -sf -o /dev/null "$BASE/$VERSION/$FILE" || { echo "::error::$VERSION/$FILE is not served"; exit 1; }
+            echo "served: $VERSION/$FILE"
+          done
 
       # A GitHub Release per version so a package-format ref links to a versioned
       # release page. Idempotent (skip if it exists), tagged at the publishing

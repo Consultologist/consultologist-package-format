@@ -68,13 +68,16 @@ jobs:
           errors = []
           for doc in sorted(pathlib.Path(".").glob("*.md")):
               for number, line in enumerate(doc.read_text().splitlines(), 1):
-                  for target in re.findall(r"\]\(([^)]+)\)", line):
+                  # Text in backticks is code, not a link: `![…](url)` shows the syntax.
+                  prose = re.sub(r"`[^`]*`", "", line)
+                  for target in re.findall(r"\]\(([^)]+)\)", prose):
                       if target.startswith("http"):
                           if "/blob/main/" in target or "/tree/main/" in target:
                               errors.append(f"{doc}:{number} links to main, which moves: {target}")
                       elif target.startswith("#"):
                           continue
-                      elif not pathlib.Path(target.split("#")[0]).is_file():
+                      # A folder is a valid target too: GitHub shows its listing.
+                      elif not pathlib.Path(target.split("#")[0]).exists():
                           errors.append(f"{doc}:{number} dangling relative link: {target}")
 
           for error in errors:
@@ -745,6 +748,17 @@ jobs:
 
       - name: The publish script is syntactically sound
         run: bash -n scripts/publish-format-specs.sh
+
+      # The script's uploads, run against a stand-in `az`: what goes up, in what
+      # order, and what is refused before anything does.
+      - name: The publish script uploads every file the version names
+        run: ./scripts/test-publish-format-specs.sh
+
+      # 31 is not in `supported` yet, but its files are published with every
+      # version, so they are checked like the rest of the artifact.
+      # (jsonschema is installed by the schema step above.)
+      - name: The specVersion 31 files are coherent
+        run: python3 scripts/check-v31.py
 
       # A warning, not an error: the bump belongs in the same commit as the
       # change, but a pull request that has not bumped yet is a normal state.

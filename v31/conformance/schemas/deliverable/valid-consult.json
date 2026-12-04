@@ -1,0 +1,12 @@
+{
+  "about": "deliverables/consult.md of test/general (chapter 6 § 6.6.5).",
+  "instance": {
+    "label": "Consultation note",
+    "kind": "rendered",
+    "description": null,
+    "format": "markdown_block",
+    "if": null,
+    "check": null,
+    "whenEmpty": "hold"
+  }
+}

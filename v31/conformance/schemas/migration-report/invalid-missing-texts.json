@@ -1,0 +1,21 @@
+{
+  "about": "The member texts is missing; every member is present.",
+  "instance": {
+    "oldVersion": "v2026.11.2",
+    "newVersion": "v2026.12.1",
+    "handEdits": [
+      "Renamed the loop parts to sections."
+    ],
+    "notices": [],
+    "options": {
+      "renames": {},
+      "whenEmpty": {},
+      "folderFormats": {}
+    },
+    "counts": {
+      "explained": 0,
+      "partlyExplained": 0,
+      "unexplained": 0
+    }
+  }
+}

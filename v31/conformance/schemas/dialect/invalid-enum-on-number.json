@@ -1,0 +1,11 @@
+{
+  "about": "An enum's values are of the type's kind: strings on a number are refused.",
+  "instance": {
+    "$schema": "urn:consultologist:spec:31:dialect",
+    "type": "number",
+    "enum": [
+      "a",
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "about": "The member options is missing; every member is present.",
+  "instance": {
+    "oldVersion": "v2026.11.2",
+    "newVersion": "v2026.12.1",
+    "handEdits": [],
+    "notices": [],
+    "counts": {
+      "explained": 0,
+      "partlyExplained": 0,
+      "unexplained": 0
+    },
+    "texts": []
+  }
+}

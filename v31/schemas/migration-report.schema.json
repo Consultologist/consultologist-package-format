@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:consultologist:spec:31:schema:migration-report",
+  "title": "migration-report.json",
+  "description": "The report of a migration to 31: the old and new versions, the hand edits made, the notices that need no edit, the choices the package was migrated with, how many differences are explained, and each compared text. Reported, never a gate: the comparison is a way to find problems, and 31 is not required to match 30 byte for byte. An account package's report from the bulk publish compares no text: texts [] and counts of 0 mean not compared. Like the other derived files it never lives in source.",
+  "type": "object",
+  "required": [
+    "oldVersion",
+    "newVersion",
+    "handEdits",
+    "notices",
+    "options",
+    "counts",
+    "texts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "oldVersion": {
+      "type": "string",
+      "description": "The version migrated from."
+    },
+    "newVersion": {
+      "type": "string",
+      "description": "The version migrated to."
+    },
+    "handEdits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The hand edits made; [] for none."
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Every notice that needs no edit: a renamed id, a _macro suffix, a !x converted to blank(x), a suggestion, a reproducible claim that differed, the worst-case note; [] for none."
+    },
+    "options": {
+      "type": "object",
+      "required": [
+        "renames",
+        "whenEmpty",
+        "folderFormats"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "renames": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each hand-chosen rename, a 30 id to its 31 id; {} for none."
+        },
+        "whenEmpty": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "release",
+              "hold",
+              "fail"
+            ]
+          },
+          "description": "Each deliverable's hand-chosen whenEmpty, by its id; {} for none (every deliverable release)."
+        },
+        "folderFormats": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The format a snippet folder's items take, by the folder's id; {} for none (each folder <folder>_item)."
+        }
+      },
+      "description": "The choices the package was migrated with: its options.json, beside its hand edits, as the migration read it."
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "explained",
+        "partlyExplained",
+        "unexplained"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "explained": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The texts that differ whose difference the rules explain whole: expected."
+        },
+        "partlyExplained": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The texts that differ with a rule credited and a remainder no rule explains."
+        },
+        "unexplained": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The texts that differ with no rule credited."
+        }
+      },
+      "description": "Of the texts that differ, how many the rules explain whole, in part and not at all; an equal text is in none."
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "site",
+          "oldHash",
+          "newHash",
+          "equal",
+          "expected",
+          "explanation",
+          "rules",
+          "unexplained"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "The compared text's site: the file and place in it."
+          },
+          "oldHash": {
+            "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256",
+            "description": "The hash of the text at 30."
+          },
+          "newHash": {
+            "$ref": "urn:consultologist:spec:31:schema:common#/$defs/sha256",
+            "description": "The hash of the text at 31."
+          },
+          "equal": {
+            "type": "boolean",
+            "description": "Whether the two texts are equal."
+          },
+          "expected": {
+            "type": "boolean",
+            "description": "Whether the rewrite declares and explains the whole difference: a rule is credited and nothing is unexplained."
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the difference is expected; null unless expected is true."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the rules credited with part or all of the difference, in the comparison's order; [] for none and for an equal text."
+          },
+          "unexplained": {
+            "type": "boolean",
+            "description": "Whether a difference no rule explains is left; false for an equal text."
+          }
+        },
+        "description": "One compared text.",
+        "if": {
+          "required": [
+            "expected"
+          ],
+          "properties": {
+            "expected": {
+              "const": false
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "explanation": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "description": "One entry per compared text; [] for none."
+    }
+  }
+}

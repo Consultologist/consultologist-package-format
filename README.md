@@ -117,6 +117,49 @@ and, since the engine was brought into line, what it enforces too: a manifest
 carrying a property the format does not have is refused at load, at publish, and
 by the offline validator, naming the property.
 
+## specVersion 31 (preview)
+
+specVersion 31 is written in full, as a preview:
+
+- [`package-format-v31.md`](package-format-v31.md), the normative text, chapters 1
+  to 12;
+- [`v31/bounds.json`](v31/bounds.json), the source and format bounds;
+- [`v31/constants.json`](v31/constants.json), the versions, kinds, features,
+  producers, limits, media types and Markdown extensions;
+- [`v31/profile.json`](v31/profile.json), the closed profile list with its
+  preview values;
+- [`v31/sentences.json`](v31/sentences.json), every refusal, warning and recorded
+  sentence, which chapter 11 prints;
+- [`v31/dialect.schema.json`](v31/dialect.schema.json), the meta-schema of the
+  formats dialect;
+- [`v31/scriban-dialect.md`](v31/scriban-dialect.md), the template dialect,
+  `scriban-dialect@1.0.0`;
+- [`v31/schemas/`](v31/schemas), one schema per file kind and compiled document;
+- [`v31/formats/`](v31/formats), the nine built-in formats;
+- [`v31/renderers/`](v31/renderers), the built-in renderers `concept_bullets` and
+  `concept_context`;
+- [`v31/conformance/`](v31/conformance), the conformance suite: its index, the
+  schemas' examples and the families the build areas export (refusal packages,
+  goldens and vectors, compiled documents, migration vectors), with its
+  [README](v31/conformance/README.md) and open points;
+- [`scripts/check-v31.py`](scripts/check-v31.py), the check, and
+  [`scripts/render-sentences.py`](scripts/render-sentences.py), which prints
+  chapter 11's table from `v31/sentences.json`.
+
+`spec-versions.json` names the document and the folder under `preview`.
+
+31 stays outside `supported` until the engine's bump: it is not a released
+version, and nothing the engine at 30 reads has changed. Run the check from the
+repository root:
+
+```
+python3 scripts/check-v31.py
+```
+
+It prints one line per check group and exits 1, listing every failure, if any
+group fails. `.github/workflows/validate.yml` runs it on every pull request and
+every push to `main`.
+
 ## Reading it from the registry
 
 Every version is published to the public registry and is fetchable with no
@@ -140,7 +183,10 @@ merging to `main` publishes — there is no tag. Forgetting the bump fails the
 publish rather than overwriting a published version.
 
 Documents upload before `spec-versions.json`, so a partial upload is never
-visible as a complete version.
+visible as a complete version. A version's folder of files (31's `v31/`, named
+under `preview` or `directories`) goes up with it, in one batch, after its
+document. `scripts/test-publish-format-specs.sh` runs the script against a
+stand-in `az` to check what goes up and in what order; `validate.yml` runs it.
 
 ## Two conventions worth knowing
 
