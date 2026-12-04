@@ -749,6 +749,12 @@ jobs:
       - name: The publish script is syntactically sound
         run: bash -n scripts/publish-format-specs.sh
 
+      # 31 is not in `supported` yet, but its files are published with every
+      # version, so they are checked like the rest of the artifact.
+      # (jsonschema is installed by the schema step above.)
+      - name: The specVersion 31 files are coherent
+        run: python3 scripts/check-v31.py
+
       # A warning, not an error: the bump belongs in the same commit as the
       # change, but a pull request that has not bumped yet is a normal state.
       # publish.yml refuses for real, after merge, before anything is written.

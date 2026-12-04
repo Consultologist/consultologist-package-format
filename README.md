@@ -157,8 +157,8 @@ python3 scripts/check-v31.py
 ```
 
 It prints one line per check group and exits 1, listing every failure, if any
-group fails. `.github/workflows/validate.yml` does not run it yet; the release
-adds it.
+group fails. `.github/workflows/validate.yml` runs it on every pull request and
+every push to `main`.
 
 ## Reading it from the registry
 
