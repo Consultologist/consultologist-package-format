@@ -68,13 +68,16 @@ jobs:
           errors = []
           for doc in sorted(pathlib.Path(".").glob("*.md")):
               for number, line in enumerate(doc.read_text().splitlines(), 1):
-                  for target in re.findall(r"\]\(([^)]+)\)", line):
+                  # Text in backticks is code, not a link: `![…](url)` shows the syntax.
+                  prose = re.sub(r"`[^`]*`", "", line)
+                  for target in re.findall(r"\]\(([^)]+)\)", prose):
                       if target.startswith("http"):
                           if "/blob/main/" in target or "/tree/main/" in target:
                               errors.append(f"{doc}:{number} links to main, which moves: {target}")
                       elif target.startswith("#"):
                           continue
-                      elif not pathlib.Path(target.split("#")[0]).is_file():
+                      # A folder is a valid target too: GitHub shows its listing.
+                      elif not pathlib.Path(target.split("#")[0]).exists():
                           errors.append(f"{doc}:{number} dangling relative link: {target}")
 
           for error in errors:
