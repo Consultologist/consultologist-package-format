@@ -39,7 +39,10 @@ jobs:
           # publish would leave the checked-in file disagreeing with the
           # published one silently. With them here the publish runs and, if the
           # version was not bumped, refuses out loud.
-          if echo "$CHANGED" | grep -qE '^(spec-versions\.json|package-format-v[0-9]+\.md|schemas/.+|conformance/.+|v[0-9]+/.+)$'; then
+          # A here-string, not `echo | grep -q`: grep -q stops at its first match, and
+          # with pipefail the echo still writing a long list (v2026.12.1's merge named
+          # ~11,700 files) dies of SIGPIPE, so the test read "no change" and skipped the publish.
+          if grep -qE '^(spec-versions\.json|package-format-v[0-9]+\.md|schemas/.+|conformance/.+|v[0-9]+/.+)$' <<<"$CHANGED"; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
