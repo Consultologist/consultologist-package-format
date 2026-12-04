@@ -183,7 +183,10 @@ merging to `main` publishes — there is no tag. Forgetting the bump fails the
 publish rather than overwriting a published version.
 
 Documents upload before `spec-versions.json`, so a partial upload is never
-visible as a complete version.
+visible as a complete version. A version's folder of files (31's `v31/`, named
+under `preview` or `directories`) goes up with it, in one batch, after its
+document. `scripts/test-publish-format-specs.sh` runs the script against a
+stand-in `az` to check what goes up and in what order; `validate.yml` runs it.
 
 ## Two conventions worth knowing
 

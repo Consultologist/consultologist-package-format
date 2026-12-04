@@ -40,17 +40,49 @@ if az storage blob exists "${AUTH[@]}" --container-name "$CONTAINER" \
 	exit 1
 fi
 
+# What the version carries besides its schemas and suite: every document, and
+# every version's folder of files (31's `v31/`). A version not yet in `supported`
+# names its document and folder under `preview`; a released one names them under
+# `documents` and `directories`. Both are published: a document that cites its
+# folder must find it beside it.
+DOCUMENTS=$(python3 -c "
+import json
+index = json.load(open('$INDEX'))
+names = list(index['documents'].values()) + [p['document'] for p in index.get('preview', {}).values() if 'document' in p]
+print('\n'.join(sorted(set(names))))
+")
+DIRECTORIES=$(python3 -c "
+import json
+index = json.load(open('$INDEX'))
+names = list(index.get('directories', {}).values()) + [p['directory'] for p in index.get('preview', {}).values() if 'directory' in p]
+print('\n'.join(sorted(set(names))))
+")
+
+# Everything named is checked before anything is uploaded.
+while read -r DOC; do
+	[[ -z "$DOC" || -f "$DOC" ]] || { echo "error: document $DOC named by $INDEX not found" >&2; exit 1; }
+done <<<"$DOCUMENTS"
+while read -r DIR; do
+	[[ -z "$DIR" || -d "$DIR" ]] || { echo "error: folder $DIR named by $INDEX not found" >&2; exit 1; }
+done <<<"$DIRECTORIES"
+
 # Documents first, the index last (a reader resolves the index first, so a
 # partial upload is invisible) — the ordering publish-output-contracts.sh uses.
-python3 -c "
-import json
-for f in json.load(open('$INDEX'))['documents'].values(): print(f)
-" | sort -u | while read -r DOC; do
-	[[ -f "$DOC" ]] || { echo "error: document $DOC named by $INDEX not found" >&2; exit 1; }
+while read -r DOC; do
+	[[ -n "$DOC" ]] || continue
 	echo "Uploading $VERSION/$DOC"
 	az storage blob upload "${AUTH[@]}" --container-name "$CONTAINER" \
 		--file "$DOC" --name "$VERSION/$DOC" --output none
-done
+done <<<"$DOCUMENTS"
+
+# A folder holds thousands of files (31's conformance suite), so it goes up in
+# one batch, under the version, never over a blob that is already there.
+while read -r DIR; do
+	[[ -n "$DIR" ]] || continue
+	echo "Uploading $VERSION/$DIR/ ($(find "$DIR" -type f | wc -l) files)"
+	az storage blob upload-batch "${AUTH[@]}" --destination "$CONTAINER" \
+		-s "$DIR" --destination-path "$VERSION/$DIR" --overwrite false --output none
+done <<<"$DIRECTORIES"
 
 # The schemas travel with the version too: a schema is a statement about one
 # specVersion's shape, and reading it beside a different version's documents
