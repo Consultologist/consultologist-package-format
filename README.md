@@ -37,6 +37,7 @@ engine accepts.
 | `package-format-v28.md` | a file name is its id: no `prompt` on a node (each prompt is `prompts/<id>.md`), `macros` and `snippets` as lists of ids, a folder's `index.json` an object `{ label?, items }`, a flow node's display-only `description`; stray files a warning — a full grammar |
 | `package-format-v29.md` | a count the run discovers: a `for` over a field path under a node's value its format types as an array, its count settled when that node completes; a folder item's `if` reading a scalar node's value, the item kept and skipped by condition; record storage 10 — a full grammar |
 | `package-format-v30.md` | nesting, repeating and computing: a `for`, `while`, `if` or `case` inside a `for` or a `while` to any depth, item paths and one count per loop instance; a `while` bounded by `max` (1–10) with its check, `until` and `checkFirst`, and the pass object; a `for` with `until` (run in order, stop early) and `max`; a `let` computing a typed value with no model call; `labelField` naming items by a field, kept in the record; record storage 11 — a full grammar |
+| `package-format-v31.md` | a new package format: a folder of typed files, compiled at publish into one checked document (`resolve.json`) and the toolchain that checked it (`lock.json`), which the engine runs; its schemas, constants and conformance suite under `v31/` — a full grammar |
 
 ## Checking a package against it
 
@@ -117,9 +118,9 @@ and, since the engine was brought into line, what it enforces too: a manifest
 carrying a property the format does not have is refused at load, at publish, and
 by the offline validator, naming the property.
 
-## specVersion 31 (preview)
+## specVersion 31
 
-specVersion 31 is written in full, as a preview:
+specVersion 31 is written in full, and supported:
 
 - [`package-format-v31.md`](package-format-v31.md), the normative text, chapters 1
   to 12;
@@ -146,11 +147,11 @@ specVersion 31 is written in full, as a preview:
   [`scripts/render-sentences.py`](scripts/render-sentences.py), which prints
   chapter 11's table from `v31/sentences.json`.
 
-`spec-versions.json` names the document and the folder under `preview`.
-
-31 stays outside `supported` until the engine's bump: it is not a released
-version, and nothing the engine at 30 reads has changed. Run the check from the
-repository root:
+`spec-versions.json` lists 31 under `supported`, names its document under
+`documents` and its folder under `directories`; `schemas` stays one manifest
+schema per version 5 to 30, since a 31 package has no `manifest.json`, and
+`preview` is empty. Nothing the engine reads at 5 to 30 has changed. Run the
+check from the repository root:
 
 ```
 python3 scripts/check-v31.py

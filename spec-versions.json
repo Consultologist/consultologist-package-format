@@ -1,5 +1,5 @@
 {
-  "version": "v2026.12.1",
+  "version": "v2026.12.2",
   "supported": [
     5,
     6,
@@ -26,7 +26,8 @@
     27,
     28,
     29,
-    30
+    30,
+    31
   ],
   "documents": {
     "5": "package-format-v5.md",
@@ -54,7 +55,8 @@
     "27": "package-format-v27.md",
     "28": "package-format-v28.md",
     "29": "package-format-v29.md",
-    "30": "package-format-v30.md"
+    "30": "package-format-v30.md",
+    "31": "package-format-v31.md"
   },
   "schemas": {
     "5": "schemas/package-format-v5.schema.json",
@@ -84,8 +86,9 @@
     "29": "schemas/package-format-v29.schema.json",
     "30": "schemas/package-format-v30.schema.json"
   },
+  "directories": {
+    "31": "v31"
+  },
   "conformance": "conformance/index.json",
-  "preview": {
-    "31": { "document": "package-format-v31.md", "directory": "v31" }
-  }
+  "preview": {}
 }
